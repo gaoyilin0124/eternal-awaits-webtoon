@@ -132,7 +132,7 @@ function normalizeSlide(raw, index, isCover, number = index) {
       frames: [...(cat.frames ?? [])],
     },
     crop: { ...NO_CROP, ...(raw.crop ?? {}) },
-    edge: raw.edge ?? (isCover ? 'hard' : 'feather'),
+    edge: raw.edge ?? 'feather',
     text: (raw.text ?? []).map((t) => ({ tail: 'bl', ...t })),
     audio: { bed: raw.audio?.bed ?? raw.section, sfx: [...(raw.audio?.sfx ?? [])] },
   };

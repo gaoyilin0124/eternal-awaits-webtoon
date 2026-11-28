@@ -1,9 +1,16 @@
-// Asset probing, image loading and missing-asset bookkeeping.
+// Asset existence (from the build-time public/ manifest), image loading,
+// and one-warning-per-missing-file bookkeeping.
 
+import manifest from 'virtual:public-manifest';
 import { assetUrl } from './config.js';
 
-const probes = new Map();
+const present = new Set(manifest);
 const warned = new Set();
+
+/** True when the file exists in public/ (path relative to public/). */
+export function exists(path) {
+  return Boolean(path) && present.has(path.replace(/^\/+/, ''));
+}
 
 /** console.warn once per missing file. */
 export function warnMissing(path, kind = 'asset') {
@@ -12,48 +19,31 @@ export function warnMissing(path, kind = 'asset') {
   console.warn(`[assets] missing ${kind}: ${path}`);
 }
 
-/** All paths reported missing so far (copy). */
-export function missingPaths() {
-  return [...warned];
-}
-
-async function headOk(path, mimePrefix) {
-  try {
-    const res = await fetch(assetUrl(path), { method: 'HEAD', cache: 'no-cache' });
-    const type = res.headers.get('content-type') ?? '';
-    return res.ok && type.startsWith(mimePrefix);
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Check whether a file exists without downloading it. Cached per path.
- * Dev servers answer unknown paths with index.html, so the MIME type is checked too.
- * @param {string|null} path
- * @param {'image/'|'audio/'} mimePrefix
- * @returns {Promise<boolean>}
- */
-export function probe(path, mimePrefix = 'image/') {
-  if (!path) return Promise.resolve(false);
-  if (!probes.has(path)) probes.set(path, headOk(path, mimePrefix));
-  return probes.get(path);
+/** Warn once for each declared path that is not present. Returns the missing list. */
+export function reportMissing(paths, kind) {
+  const missing = [...new Set(paths.filter(Boolean))].filter((p) => !exists(p));
+  missing.forEach((p) => warnMissing(p, kind));
+  return missing;
 }
 
 /**
  * Point an <img> at a story path and resolve when it settles.
+ * Missing files are never requested.
  * @param {HTMLImageElement} img
  * @param {string} path
  * @returns {Promise<boolean>} true when loaded
  */
 export function loadImage(img, path) {
+  if (!exists(path)) {
+    warnMissing(path, 'image');
+    return Promise.resolve(false);
+  }
   return new Promise((resolve) => {
-    const done = (ok) => {
-      if (!ok) warnMissing(path, 'image');
-      resolve(ok);
-    };
-    img.addEventListener('load', () => done(true), { once: true });
-    img.addEventListener('error', () => done(false), { once: true });
+    img.addEventListener('load', () => resolve(true), { once: true });
+    img.addEventListener('error', () => {
+      warnMissing(path, 'image (failed to decode)');
+      resolve(false);
+    }, { once: true });
     img.src = assetUrl(path);
   });
 }
