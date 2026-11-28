@@ -1,0 +1,482 @@
+{
+  "_notes": [
+    "All cat.spot values (cover + scenes) are ESTIMATED from the demo roughs; refine with ?debug (click = point, Shift+drag = box).",
+    "spot: x/y = top-left corner, w = width, h = height (optional), all % of the visible (cropped) image box. w = 0 means no spot (plain fade).",
+    "scene11 spot.w = 0 on purpose: cat is held in arms, tests the fade fallback for pairs 10->11 and 11->12.",
+    "crop values hide the Procreate UI of the demo screenshots; set crop to all 0 (or remove it) for final art."
+  ],
+  "title": {
+    "image": "art/title.png",
+    "position": {
+      "x": 62,
+      "y": 8,
+      "w": 32
+    },
+    "fadeMs": 1800
+  },
+  "cover": {
+    "image": "art/cover.jpg",
+    "bg": "art/cover-bg.jpg",
+    "cat": {
+      "image": "art/cover-cat.png",
+      "spot": {
+        "x": 20,
+        "y": 72,
+        "w": 15,
+        "h": 24
+      },
+      "frames": []
+    },
+    "section": "heaven"
+  },
+  "scenes": [
+    {
+      "id": "scene1",
+      "section": "heaven",
+      "image": "art/scene1.jpg",
+      "bg": "art/scene1-bg.jpg",
+      "cat": {
+        "image": "art/scene1-cat.png",
+        "spot": {
+          "x": 6,
+          "y": 47,
+          "w": 34,
+          "h": 50
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene2",
+      "section": "heaven",
+      "image": "art/scene2.jpg",
+      "bg": "art/scene2-bg.jpg",
+      "cat": {
+        "image": "art/scene2-cat.png",
+        "spot": {
+          "x": 8,
+          "y": 51,
+          "w": 37,
+          "h": 45
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [
+        {
+          "type": "bubble",
+          "x": 28,
+          "y": 4,
+          "w": 24,
+          "tail": "bl",
+          "content": ""
+        },
+        {
+          "type": "caption",
+          "x": 3,
+          "y": 3,
+          "w": 22,
+          "content": ""
+        }
+      ],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene3",
+      "section": "heaven",
+      "image": "art/scene3.jpg",
+      "bg": "art/scene3-bg.jpg",
+      "cat": {
+        "image": "art/scene3-cat.png",
+        "spot": {
+          "x": 10,
+          "y": 46,
+          "w": 27,
+          "h": 49
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene4",
+      "section": "heaven",
+      "image": "art/scene4.jpg",
+      "bg": "art/scene4-bg.jpg",
+      "cat": {
+        "image": "art/scene4-cat.png",
+        "spot": {
+          "x": 9,
+          "y": 58,
+          "w": 31,
+          "h": 39
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene5",
+      "section": "heaven",
+      "image": "art/scene5.jpg",
+      "bg": "art/scene5-bg.jpg",
+      "cat": {
+        "image": "art/scene5-cat.png",
+        "spot": {
+          "x": 6,
+          "y": 47,
+          "w": 29,
+          "h": 49
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene6",
+      "section": "heaven",
+      "image": "art/scene6.jpg",
+      "bg": "art/scene6-bg.jpg",
+      "cat": {
+        "image": "art/scene6-cat.png",
+        "spot": {
+          "x": 8,
+          "y": 56,
+          "w": 31,
+          "h": 41
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene7",
+      "section": "heaven",
+      "image": "art/scene7.jpg",
+      "bg": "art/scene7-bg.jpg",
+      "cat": {
+        "image": "art/scene7-cat.png",
+        "spot": {
+          "x": 0,
+          "y": 58,
+          "w": 29,
+          "h": 38
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene8",
+      "section": "heaven",
+      "image": "art/scene8.jpg",
+      "bg": "art/scene8-bg.jpg",
+      "cat": {
+        "image": "art/scene8-cat.png",
+        "spot": {
+          "x": 8,
+          "y": 52,
+          "w": 36,
+          "h": 38
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene9",
+      "section": "heaven",
+      "image": "art/scene9.jpg",
+      "bg": "art/scene9-bg.jpg",
+      "cat": {
+        "image": "art/scene9-cat.png",
+        "spot": {
+          "x": 12,
+          "y": 52,
+          "w": 29,
+          "h": 38
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene10",
+      "section": "earth",
+      "image": "art/scene10.jpg",
+      "bg": "art/scene10-bg.jpg",
+      "cat": {
+        "image": "art/scene10-cat.png",
+        "spot": {
+          "x": 50,
+          "y": 25,
+          "w": 34,
+          "h": 42
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "earth",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene11",
+      "section": "earth",
+      "image": "art/scene11.jpg",
+      "bg": "art/scene11-bg.jpg",
+      "cat": {
+        "image": "art/scene11-cat.png",
+        "spot": {
+          "x": 37,
+          "y": 45,
+          "w": 0,
+          "h": 0
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "earth",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene12",
+      "section": "heaven",
+      "image": "art/scene12.jpg",
+      "bg": "art/scene12-bg.jpg",
+      "cat": {
+        "image": "art/scene12-cat.png",
+        "spot": {
+          "x": 44,
+          "y": 52,
+          "w": 16,
+          "h": 44
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene13",
+      "section": "heaven",
+      "image": "art/scene13.jpg",
+      "bg": "art/scene13-bg.jpg",
+      "cat": {
+        "image": "art/scene13-cat.png",
+        "spot": {
+          "x": 54,
+          "y": 59,
+          "w": 21,
+          "h": 34
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene14",
+      "section": "heaven",
+      "image": "art/scene14.jpg",
+      "bg": "art/scene14-bg.jpg",
+      "cat": {
+        "image": "art/scene14-cat.png",
+        "spot": {
+          "x": 50,
+          "y": 52,
+          "w": 16,
+          "h": 34
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "heaven",
+        "sfx": []
+      }
+    },
+    {
+      "id": "scene15",
+      "section": "earth",
+      "image": "art/scene15.jpg",
+      "bg": "art/scene15-bg.jpg",
+      "cat": {
+        "image": "art/scene15-cat.png",
+        "spot": {
+          "x": 37,
+          "y": 37,
+          "w": 36,
+          "h": 37
+        },
+        "frames": []
+      },
+      "crop": {
+        "top": 10.2,
+        "right": 0.3,
+        "bottom": 10.3,
+        "left": 4.0
+      },
+      "edge": "feather",
+      "text": [],
+      "audio": {
+        "bed": "earth",
+        "sfx": []
+      }
+    }
+  ],
+  "audio": {
+    "beds": {
+      "heaven": "audio/heaven-bed.mp3",
+      "earth": "audio/earth-bed.mp3"
+    },
+    "sfx": {
+      "jump": "audio/whoosh.mp3",
+      "land": "audio/paw-land.mp3",
+      "door": "audio/door-creak.mp3",
+      "page": "audio/page-flip.mp3"
+    }
+  }
+}
