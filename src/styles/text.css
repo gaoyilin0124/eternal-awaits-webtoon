@@ -93,3 +93,12 @@
   font: 600 11px/1.2 ui-monospace, monospace;
   color: var(--twilight-slate);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .text-slot {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+
+  .text-layer.is-on .text-slot { transform: none; }
+}
