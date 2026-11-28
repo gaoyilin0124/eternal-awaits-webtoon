@@ -3,6 +3,7 @@
 import './styles/base.css';
 import './styles/scenes.css';
 import './styles/cat.css';
+import './styles/text.css';
 import './styles/debug.css';
 import { loadStory } from './story-loader.js';
 import { exists, reportMissing } from './assets.js';
@@ -13,6 +14,7 @@ import { createBackgrounds, earthWeight } from './backgrounds.js';
 import { createScrollEngine } from './scroll.js';
 import { createCatJump } from './cat-jump.js';
 import { initDebug } from './debug.js';
+import { createTextSlots } from './text-slots.js';
 import { setStyle } from './dom.js';
 
 function showBootError(err) {
@@ -70,6 +72,7 @@ async function boot() {
   const cats = model.slides.map(catInfo);
   const jumpPairs = jumpPairsFor(cats);
   const backgrounds = createBackgrounds();
+  const renderText = createTextSlots(views);
   const sfx = () => {};
   const cat = createCatJump(model.slides, views, cats, jumpPairs, sfx);
   const engine = createScrollEngine(views.map((v) => v.section), {
@@ -83,6 +86,7 @@ async function boot() {
     backgrounds.render(earthWeight(model.slides, cursor));
     cat.render(cursor, 1 - JUMP_TRIGGER_VIEWPORT, (i) => opacities[i]);
     views.forEach((v, i) => setStyle(v.frame, 'opacity', String(opacities[i])));
+    renderText(cursor);
     const index = Math.round(cursor);
     if (index !== lastIndex) {
       lastIndex = index;
