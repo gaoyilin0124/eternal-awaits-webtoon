@@ -72,3 +72,21 @@ body {
   border: 2px solid var(--tabby-orange);
   white-space: pre-wrap;
 }
+
+.sound-toggle {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  padding: 6px 12px;
+  font: 600 13px/1.2 var(--ui-font);
+  color: var(--paper-cream);
+  background: rgba(48, 49, 47, 0.8);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sound-toggle[aria-pressed='true'] { background: var(--tabby-orange); color: var(--tuxedo-charcoal); }
+
+.sound-toggle:focus-visible { outline: 2px solid var(--lamplight-gold); outline-offset: 2px; }

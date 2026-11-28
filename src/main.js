@@ -15,6 +15,7 @@ import { createScrollEngine } from './scroll.js';
 import { createCatJump } from './cat-jump.js';
 import { initDebug } from './debug.js';
 import { createTextSlots } from './text-slots.js';
+import { createAudio } from './audio.js';
 import { setStyle } from './dom.js';
 
 function showBootError(err) {
@@ -40,6 +41,12 @@ function catInfo(slide) {
 /** jumpPairs[k]: pair k → k+1 jumps (cat on both sides, motion allowed), else plain fade. */
 function jumpPairsFor(cats) {
   return cats.slice(0, -1).map((c, k) => !REDUCED_MOTION && c.avail && cats[k + 1].avail);
+}
+
+/** The slide the reader is "in": switches when the next slide crosses the jump threshold. */
+function currentSlide(cursor, threshold) {
+  const k = Math.floor(cursor);
+  return cursor - k >= threshold ? k + 1 : k;
 }
 
 function warnMissingImages(model) {
@@ -73,20 +80,28 @@ async function boot() {
   const jumpPairs = jumpPairsFor(cats);
   const backgrounds = createBackgrounds();
   const renderText = createTextSlots(views);
-  const sfx = () => {};
-  const cat = createCatJump(model.slides, views, cats, jumpPairs, sfx);
+  const audio = createAudio(model.audio, model.slides);
+  const cat = createCatJump(model.slides, views, cats, jumpPairs, (name) => audio.play(name));
   const engine = createScrollEngine(views.map((v) => v.section), {
     onJumpForward: (k) => cat.forward(k),
     onJumpBack: (k) => cat.back(k),
   });
 
+  const threshold = 1 - JUMP_TRIGGER_VIEWPORT;
   let lastIndex = -1;
+  let lastCurrent = 0;
   engine.onFrame((cursor) => {
     const opacities = views.map((v, i) => slideOpacity(i, cursor, jumpPairs));
     backgrounds.render(earthWeight(model.slides, cursor));
-    cat.render(cursor, 1 - JUMP_TRIGGER_VIEWPORT, (i) => opacities[i]);
+    cat.render(cursor, threshold, (i) => opacities[i]);
     views.forEach((v, i) => setStyle(v.frame, 'opacity', String(opacities[i])));
     renderText(cursor);
+    audio.render(cursor);
+    const current = currentSlide(cursor, threshold);
+    if (current !== lastCurrent) {
+      lastCurrent = current;
+      model.slides[current].audio.sfx.forEach((name) => audio.play(name));
+    }
     const index = Math.round(cursor);
     if (index !== lastIndex) {
       lastIndex = index;
