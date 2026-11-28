@@ -121,3 +121,16 @@ export function frameRects(view) {
   };
   return { live: frame, pinned };
 }
+
+/**
+ * Slide opacity for the plain-fade fallback: in a fade pair k → k+1 the outgoing slide
+ * fades 1→0 and the incoming 0→1 across the transit. Jump pairs keep both at 1.
+ */
+export function slideOpacity(i, cursor, jumpPairs) {
+  const k = Math.floor(cursor);
+  const p = cursor - k;
+  if (p === 0) return 1;
+  if (i === k && !jumpPairs[k]) return 1 - p;
+  if (i === k + 1 && !jumpPairs[k]) return p;
+  return 1;
+}

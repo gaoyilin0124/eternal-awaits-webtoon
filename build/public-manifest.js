@@ -37,7 +37,6 @@ export function publicManifest() {
         if (mod) server.moduleGraph.invalidateModule(mod);
         server.ws.send({ type: 'full-reload' });
       };
-      server.watcher.add(publicDir);
       server.watcher.on('add', refresh);
       server.watcher.on('unlink', refresh);
     },
