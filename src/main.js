@@ -1,11 +1,14 @@
 import './styles/base.css';
 import './styles/scenes.css';
+import './styles/debug.css';
 import { loadStory } from './story-loader.js';
 import { exists, reportMissing } from './assets.js';
 import { buildSlideView, requestSlide, loadWindow } from './scenes.js';
 import { buildTitle, fadeInTitle } from './cover.js';
 import { createBackgrounds, earthWeight } from './backgrounds.js';
 import { createScrollEngine } from './scroll.js';
+import { initDebug } from './debug.js';
+import { IS_DEBUG } from './config.js';
 
 function showBootError(err) {
   console.error(err);
@@ -41,6 +44,7 @@ async function boot() {
   requestSlide(views[1]);
   requestSlide(views[2]);
   fadeInTitle(titleNode, model.title, coverReady);
+  if (IS_DEBUG) initDebug(views);
 
   const backgrounds = createBackgrounds();
   const engine = createScrollEngine(views.map((v) => v.section), {
