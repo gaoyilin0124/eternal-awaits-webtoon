@@ -7,11 +7,7 @@
   ],
   "title": {
     "image": "art/title.png",
-    "position": {
-      "x": 62,
-      "y": 8,
-      "w": 32
-    },
+    "position": { "x": 0, "y": 0, "w": 100 },
     "fadeMs": 1800
   },
   "cover": {
