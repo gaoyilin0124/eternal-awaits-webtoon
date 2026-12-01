@@ -8,14 +8,9 @@
 
 import { SHOW_DEV, LOAD_AHEAD, LOAD_BEHIND } from './config.js';
 import { el, missingOutline } from './dom.js';
-import { exists, loadImage } from './assets.js';
+import { loadImage } from './assets.js';
 
 const DEFAULT_AR = 1.6;
-
-/** Path the slide displays: the cat-free bg when a real cutout exists, else the full image. */
-export function displayPath(slide, hasCutout) {
-  return hasCutout ? slide.bg : slide.image;
-}
 
 function cropVars(crop) {
   const visW = 100 - crop.left - crop.right;
@@ -29,21 +24,12 @@ function cropVars(crop) {
   };
 }
 
-/** Optional team files declared but not delivered yet (dev/debug badge list). */
-function missingBadges(slide) {
-  const optional = [slide.bg, slide.cat.image].filter((p) => p && !exists(p));
-  if (!SHOW_DEV || optional.length === 0) return null;
-  const list = el('div', 'missing-list');
-  optional.forEach((p) => list.append(missingOutline(p, 'missing-badge')));
-  return list;
-}
-
 /**
  * Build the DOM for one slide. Pure construction; nothing is loaded yet.
  * @returns {{ slide: object, section: HTMLElement, stage: HTMLElement, frame: HTMLElement,
  *   img: HTMLImageElement, path: string, state: { requested: boolean, loaded: boolean } }}
  */
-export function buildSlideView(slide, hasCutout) {
+export function buildSlideView(slide) {
   const section = el('section', `slide slide--${slide.section}`, {
     'data-id': slide.id,
     'aria-label': slide.label,
@@ -57,8 +43,6 @@ export function buildSlideView(slide, hasCutout) {
   frame.style.setProperty('--ar', String(DEFAULT_AR));
   art.append(img);
   frame.append(art);
-  const badges = missingBadges(slide);
-  if (badges) frame.append(badges);
   stage.append(frame);
   section.append(stage);
 
@@ -68,7 +52,7 @@ export function buildSlideView(slide, hasCutout) {
     stage,
     frame,
     img,
-    path: displayPath(slide, hasCutout),
+    path: slide.image,
     state: { requested: false, loaded: false },
   };
 }
@@ -109,28 +93,12 @@ export function loadWindow(views, index, onSettled) {
   for (let i = from; i <= to; i += 1) requestSlide(views[i], onSettled);
 }
 
-/** Frame rect relative to the viewport, plus the rect it has when its slide is pinned (stage at top 0). */
-export function frameRects(view) {
-  const frame = view.frame.getBoundingClientRect();
-  const stage = view.stage.getBoundingClientRect();
-  const pinned = {
-    left: frame.left - stage.left,
-    top: frame.top - stage.top,
-    width: frame.width,
-    height: frame.height,
-  };
-  return { live: frame, pinned };
-}
-
-/**
- * Slide opacity for the plain-fade fallback: in a fade pair k → k+1 the outgoing slide
- * fades 1→0 and the incoming 0→1 across the transit. Jump pairs keep both at 1.
- */
-export function slideOpacity(i, cursor, jumpPairs) {
+/** Slide opacity: in pair k → k+1 the outgoing slide fades 1→0 and the incoming 0→1. */
+export function slideOpacity(i, cursor) {
   const k = Math.floor(cursor);
   const p = cursor - k;
   if (p === 0) return 1;
-  if (i === k && !jumpPairs[k]) return 1 - p;
-  if (i === k + 1 && !jumpPairs[k]) return p;
+  if (i === k) return 1 - p;
+  if (i === k + 1) return p;
   return 1;
 }

@@ -3,13 +3,13 @@
 // cursor = k + p   k = slide index, p = 0..1 progress of the transit k → k+1
 //   pinned on slide k        → cursor === k
 //   slide k+1 scrolling in   → p = (scroll - transit.start) / (transit.end - transit.start)
-// Everything continuous (bg mix, fades, follow, volumes) is a function of the cursor
-// (Boat "maps"); one-shot jumps use ScrollTrigger enter/leaveBack (Boat "triggers").
+// Everything continuous (bg mix, fades, volumes) is a function of the cursor
+// (Boat "maps").
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { REDUCED_MOTION, PIN_LENGTH, JUMP_TRIGGER_VIEWPORT } from './config.js';
+import { REDUCED_MOTION, PIN_LENGTH } from './config.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,24 +45,16 @@ function cursorAt(scroll, transits) {
 }
 
 /**
- * Wire pins + transits + jump triggers for all slide sections (DOM order).
+ * Wire pins + transits for all slide sections (DOM order).
  * @param {HTMLElement[]} sections
- * @param {{ onJumpForward: (k:number)=>void, onJumpBack: (k:number)=>void }} hooks
  * @returns {{ cursor: () => number, onFrame: (fn: (c:number)=>void) => void, lenis: object|null }}
  */
-export function createScrollEngine(sections, hooks) {
+export function createScrollEngine(sections) {
   const lenis = initLenis();
   const transits = [];
   sections.forEach((section, i) => {
     if (i > 0) {
-      const k = i - 1;
       transits.push(ScrollTrigger.create({ trigger: section, start: 'top bottom', end: 'top top' }));
-      ScrollTrigger.create({
-        trigger: section,
-        start: `top ${JUMP_TRIGGER_VIEWPORT * 100}%`,
-        onEnter: () => hooks.onJumpForward(k),
-        onLeaveBack: () => hooks.onJumpBack(k),
-      });
     }
     createPin(section);
   });

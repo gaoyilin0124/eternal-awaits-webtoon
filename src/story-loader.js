@@ -43,25 +43,22 @@ function checker(owner, errors) {
   };
 }
 
-function checkSpot(spot, field, c) {
-  if (!isObj(spot)) return c.fail(field, 'must be an object {x,y,w[,h]}'), false;
+function checkBox(box, field, c) {
+  if (!isObj(box)) return c.fail(field, 'must be an object {x,y,w[,h]}'), false;
   return [
-    c.pct(spot.x, `${field}.x`),
-    c.pct(spot.y, `${field}.y`),
-    c.pct(spot.w, `${field}.w`),
-    c.pct(spot.h, `${field}.h`, true),
+    c.pct(box.x, `${field}.x`),
+    c.pct(box.y, `${field}.y`),
+    c.pct(box.w, `${field}.w`),
+    c.pct(box.h, `${field}.h`, true),
   ].every(Boolean);
 }
 
-function checkCat(cat, c) {
-  if (cat === undefined) return true;
-  if (!isObj(cat)) return c.fail('cat', 'must be an object'), false;
-  const okImage = c.str(cat.image, 'cat.image', true);
-  const okSpot = checkSpot(cat.spot, 'cat.spot', c);
-  const okFrames = cat.frames === undefined
-    || (Array.isArray(cat.frames) && cat.frames.every(isStr))
-    || (c.fail('cat.frames', 'must be an array of paths'), false);
-  return okImage && okSpot && okFrames;
+const REMOVED_KEYS = ['bg', 'cat', 'spot', 'frames'];
+
+function checkRemoved(raw, c) {
+  const found = REMOVED_KEYS.filter((k) => k in raw);
+  found.forEach((k) => c.fail(k, 'was removed in the 2026-11-29 scope change (no cat jump); delete it'));
+  return found.length === 0;
 }
 
 function checkCrop(crop, c) {
@@ -106,8 +103,7 @@ function checkSlide(raw, owner, errors, isCover) {
     isCover || c.str(raw.id, 'id'),
     c.oneOf(raw.section, SECTIONS, 'section'),
     c.str(raw.image, 'image'),
-    c.str(raw.bg, 'bg', true),
-    checkCat(raw.cat, c),
+    checkRemoved(raw, c),
     checkCrop(raw.crop, c),
     raw.edge === undefined || c.oneOf(raw.edge, EDGES, 'edge'),
     checkText(raw.text, c),
@@ -116,8 +112,6 @@ function checkSlide(raw, owner, errors, isCover) {
 }
 
 function normalizeSlide(raw, index, isCover, number = index) {
-  const cat = raw.cat ?? {};
-  const spot = cat.spot ?? { x: 0, y: 0, w: 0 };
   return {
     index,
     isCover,
@@ -125,12 +119,6 @@ function normalizeSlide(raw, index, isCover, number = index) {
     label: isCover ? 'Cover' : `Scene ${number}`,
     section: raw.section,
     image: raw.image,
-    bg: raw.bg ?? null,
-    cat: {
-      image: cat.image ?? null,
-      spot: { x: spot.x, y: spot.y, w: spot.w, h: spot.h ?? null },
-      frames: [...(cat.frames ?? [])],
-    },
     crop: { ...NO_CROP, ...(raw.crop ?? {}) },
     edge: raw.edge ?? 'feather',
     text: (raw.text ?? []).map((t) => ({ tail: 'bl', ...t })),
@@ -143,7 +131,7 @@ function checkTop(story, errors) {
   if (!isObj(story)) return c.fail('root', 'must be an object'), false;
   const t = checker('title', errors);
   const okTitle = isObj(story.title)
-    ? [t.str(story.title.image, 'image'), checkSpot({ ...story.title.position, h: undefined }, 'position', t),
+    ? [t.str(story.title.image, 'image'), checkBox({ ...story.title.position, h: undefined }, 'position', t),
       story.title.fadeMs === undefined || (typeof story.title.fadeMs === 'number' && story.title.fadeMs >= 0)
         || (t.fail('fadeMs', 'must be a number ≥ 0'), false)].every(Boolean)
     : (c.fail('title', 'is required'), false);

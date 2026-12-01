@@ -1,4 +1,4 @@
-// ?debug: coordinate picker (click = point, Shift+drag = box) + spot/slot overlays.
+// ?debug: coordinate picker (click = point, Shift+drag = box) + text slot overlays.
 // Coordinates are % of the frame (= visible, cropped image box), 1 decimal.
 
 import { el } from './dom.js';
@@ -26,13 +26,6 @@ function boxStyle(node, { x, y, w, h }) {
 function overlayFor(view) {
   const { slide, frame } = view;
   const layer = el('div', 'debug-layer');
-  const { spot } = slide.cat;
-  if (spot.w > 0) {
-    const box = el('div', 'debug-box debug-box--spot');
-    boxStyle(box, spot);
-    box.dataset.label = `spot ${slide.id}`;
-    layer.append(box);
-  }
   slide.text.forEach((t, i) => {
     const box = el('div', 'debug-box debug-box--text');
     boxStyle(box, { x: t.x, y: t.y, w: t.w, h: 0 });
