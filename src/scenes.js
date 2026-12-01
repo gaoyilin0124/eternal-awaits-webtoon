@@ -123,7 +123,7 @@ export function buildSceneView(beat) {
   let bubbleNo = 0;
   const steps = beat.steps.map((step) => {
     if (step.kind === 'bubble') return bubbleStep(step, bubbleNo++, layers, loaders);
-    if (sprite && ['pose', 'final', 'walk'].includes(step.kind)) return sprite.stepFn(step);
+    if (sprite && ['final', 'walk'].includes(step.kind)) return sprite.stepFn(step);
     return () => {};
   });
 

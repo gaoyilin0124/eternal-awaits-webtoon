@@ -1,8 +1,8 @@
-/* Sprite: in-place poses (clip-path per cell) or a path walker (background-position frames). */
+/* Sprite: cutout poses (clip-path per cell, crisp frame switch) or a path walker (background-position frames). */
 
 .sprite-pose {
   opacity: 0;
-  transition: opacity 0.15s linear;
+  will-change: transform;
 }
 
 .sprite-pose.is-shown { opacity: 1; }

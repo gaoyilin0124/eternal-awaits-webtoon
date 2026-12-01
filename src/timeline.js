@@ -67,3 +67,9 @@ export function snapTarget(timeline, pos) {
   if (p <= SNAP_EPSILON || p >= 1 - SNAP_EPSILON) return null;
   return p < 0.5 ? timeline.segs[k].holdEnd : timeline.segs[k + 1].start;
 }
+
+/** Sprite walk progress 0..1: the walk spans the reserved walk steps, ending before the next step. */
+export function walkProgress(local, walkSteps) {
+  const span = TIMING.first + (walkSteps - 0.5) * TIMING.step;
+  return Math.min(1, Math.max(0, local / span));
+}

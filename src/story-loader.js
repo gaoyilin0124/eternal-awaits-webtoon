@@ -2,7 +2,7 @@
 // The raw story object is never mutated; everything returned is a new frozen object.
 //
 // Normalized step = { kind, overlay|null, text[], sfx[] , pose? }
-//   scene      kinds: pose (sprite in place), final (sprite final image), walk (path sprite), bubble
+//   scene      kinds: walk (sprite walk length), final (sprite final image), bubble, sfx
 //   narration  kinds: label, line, image, side
 //   end        kinds: line, credits
 
@@ -28,7 +28,7 @@ function normalizeSprite(s) {
     frames: s.frames,
     layout: s.layout ?? 'row',
     cells: s.cells ? s.cells.map((r) => ({ ...r })) : null,
-    inPlace: s.inPlace === true,
+    facing: [...(s.facing ?? [])],
     finalImage: s.finalImage ?? null,
     box: s.box ? { ...s.box } : null,
     path: (s.path ?? []).map((pt) => ({ ...pt })),
@@ -37,12 +37,11 @@ function normalizeSprite(s) {
   };
 }
 
-/** Sprite steps come first: in place = poses 2..n (+ final image); path walk = reserved pin length. */
+/** Sprite steps come first: the walk reserves pin length, then the optional final image. */
 function spriteSteps(sprite) {
   if (!sprite) return [];
-  if (!sprite.inPlace) return Array.from({ length: WALK_STEPS }, () => step('walk'));
-  const poses = Array.from({ length: sprite.frames - 1 }, (_, i) => step('pose', { pose: i + 1 }));
-  return sprite.finalImage ? [...poses, step('final')] : poses;
+  const walk = Array.from({ length: WALK_STEPS }, () => step('walk'));
+  return sprite.finalImage ? [...walk, step('final')] : walk;
 }
 
 function sceneSteps(raw, sprite) {

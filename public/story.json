@@ -135,7 +135,6 @@
         "sheet": "art/scene7-cheerio-walk.png",
         "frames": 3,
         "layout": "auto",
-        "inPlace": true,
         "cells": [
           {
             "x": 130,
@@ -156,8 +155,31 @@
             "h": 337
           }
         ],
-        "finalImage": "art/scene7.jpg",
-        "drive": "scroll"
+        "facing": [
+          "right",
+          "left",
+          "right"
+        ],
+        "path": [
+          {
+            "x": 10,
+            "y": 93
+          },
+          {
+            "x": 42,
+            "y": 93
+          },
+          {
+            "x": 20,
+            "y": 94
+          },
+          {
+            "x": 24,
+            "y": 94
+          }
+        ],
+        "drive": "scroll",
+        "finalImage": "art/scene7.jpg"
       },
       "steps": []
     },

@@ -89,7 +89,7 @@ function checkCells(cells, c) {
 function checkSprite(s, c) {
   if (s === undefined) return true;
   if (!isObj(s)) return c.fail('sprite', 'must be an object');
-  const inPlace = s.inPlace === true;
+  const cutout = s.layout === 'auto';
   return [
     c.str(s.sheet, 'sprite.sheet'),
     (Number.isInteger(s.frames) && s.frames >= 1) || c.fail('sprite.frames', 'must be an integer ≥ 1'),
@@ -98,11 +98,13 @@ function checkSprite(s, c) {
     c.str(s.finalImage, 'sprite.finalImage', true),
     c.oneOf(s.drive, DRIVES, 'sprite.drive', true),
     s.fps === undefined || (isNum(s.fps) && s.fps > 0) || c.fail('sprite.fps', 'must be a number > 0'),
-    inPlace || checkBox(s.box, 'sprite.box', c),
-    inPlace || (Array.isArray(s.path) && s.path.length >= 1
+    cutout || checkBox(s.box, 'sprite.box', c),
+    !cutout || (Array.isArray(s.facing) && s.facing.length === s.frames && s.facing.every((f) => SIDES.includes(f)))
+      || c.fail('sprite.facing', 'layout "auto" needs one "left"|"right" per frame (which way each pose faces)'),
+    !('inPlace' in s) || c.fail('sprite.inPlace', 'was replaced by the cutout walk (layout "auto" + path + facing); delete it'),
+    (Array.isArray(s.path) && s.path.length >= 1
       && s.path.every((pt, i) => isObj(pt) && c.pct(pt.x, `sprite.path[${i}].x`) && c.pct(pt.y, `sprite.path[${i}].y`)))
       || c.fail('sprite.path', 'must be an array of {x,y} points'),
-    !inPlace || s.layout === 'auto' || c.fail('sprite.inPlace', 'requires layout "auto"'),
   ].every(Boolean);
 }
 

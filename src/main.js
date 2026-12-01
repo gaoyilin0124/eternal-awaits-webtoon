@@ -11,13 +11,13 @@ import './styles/narration.css';
 import './styles/sprite.css';
 import './styles/debug.css';
 import { loadStory } from './story-loader.js';
-import { IS_DEBUG, REDUCED_MOTION, LOAD_AHEAD, LOAD_BEHIND } from './config.js';
+import { IS_DEBUG, REDUCED_MOTION, LOAD_AHEAD, LOAD_BEHIND, WALK_STEPS } from './config.js';
 import { buildSceneView } from './scenes.js';
 import { buildNarrationView } from './narration.js';
 import { buildTitle, fadeInTitle } from './cover.js';
 import { createBackgrounds, sectionWeights } from './backgrounds.js';
 import { createScrollEngine } from './scroll.js';
-import { buildTimeline, locate, stepsAt } from './timeline.js';
+import { buildTimeline, locate, stepsAt, walkProgress } from './timeline.js';
 import { beatVisual } from './transitions.js';
 import { createStepper } from './steps.js';
 import { initDebug } from './debug.js';
@@ -78,7 +78,7 @@ function createRenderer(model, views, timeline, sys) {
       paintBeat(view, beatVisual(i, loc), i === loc.k || (i === loc.k + 1 && loc.p > 0));
     });
     [loc.k, loc.k + 1].filter((i) => views[i]?.sprite).forEach((i) => {
-      const t = i === loc.k ? Math.min(1, loc.local / timeline.segs[i].hold) : 0;
+      const t = i === loc.k ? walkProgress(loc.local, WALK_STEPS) : 0;
       views[i].sprite.update(t, timeS);
     });
     const weights = sectionWeights(model.beats, loc);

@@ -29,10 +29,10 @@ export const TIMING = Object.freeze({
 export const SNAP_IDLE_MS = 180;
 export const SNAP_DURATION_S = 0.6;
 
-/** Path-walk sprites (drive "scroll") reserve this many steps of pin length. */
-export const WALK_STEPS = 4;
-/** Path-walk sprites advance one frame every this fraction of the walk. */
-export const WALK_FRAME_EVERY = 0.04;
+/** Walking sprites reserve this many steps of pin length (walk length ≈ (steps - 0.5) × step). */
+export const WALK_STEPS = 6;
+/** Walking sprites advance one frame every this fraction of the walk. */
+export const WALK_FRAME_EVERY = 0.035;
 
 /** Lazy-load window around the current beat index. */
 export const LOAD_BEHIND = 1;

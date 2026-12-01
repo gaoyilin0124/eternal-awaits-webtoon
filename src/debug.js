@@ -28,15 +28,15 @@ function box(className, label, { x, y, w, h }) {
 }
 
 function spriteOutlines(sprite, layer) {
-  if (!sprite || sprite.inPlace) return;
+  if (!sprite) return;
   sprite.path.forEach((pt, i) => {
     const dot = el('div', 'debug-dot');
     dot.style.left = `${pt.x}%`;
     dot.style.top = `${pt.y}%`;
-    dot.dataset.label = `path ${i}`;
+    dot.dataset.label = `path ${i} (${pt.x}, ${pt.y})`;
     layer.append(dot);
   });
-  layer.append(box('debug-box--sprite', 'sprite box', { ...sprite.box, h: 0 }));
+  if (sprite.box) layer.append(box('debug-box--sprite', 'sprite box', { ...sprite.box, h: 0 }));
 }
 
 function overlayFor(view) {
