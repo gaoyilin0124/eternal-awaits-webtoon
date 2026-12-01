@@ -33,6 +33,21 @@ body {
   overflow-x: hidden;
 }
 
+@font-face {
+  font-family: 'Mansalva';
+  src: url('/fonts/mansalva-latin.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: 'Mansalva';
+  src: url('/fonts/mansalva-latin-ext.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Fixed site backdrop: team background.jpg + section tints (gradients only) */
 #bg {
   position: fixed;
   inset: 0;
@@ -40,24 +55,56 @@ body {
   pointer-events: none;
 }
 
-.bg-layer {
+.bg-layer,
+.bg-photo {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.bg-heaven { background: linear-gradient(180deg, var(--cloud-blue) 0%, var(--paper-cream) 100%); }
+.bg-photo { object-fit: cover; }
 
+.bg-base { background: linear-gradient(180deg, var(--cloud-blue) 0%, var(--paper-cream) 100%); }
+
+/* earth: Twilight Slate → Lamplight Gold glow at ~45% */
 .bg-earth {
   background:
-    radial-gradient(ellipse 70% 55% at 50% 70%, var(--lamplight-gold) 0%, transparent 70%),
-    linear-gradient(180deg, var(--twilight-slate) 0%, var(--lamplight-gold) 140%);
+    radial-gradient(ellipse 70% 55% at 50% 70%, rgba(240, 198, 108, 0.45) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(140, 155, 183, 0.45) 0%, rgba(240, 198, 108, 0.45) 140%);
   opacity: 0;
 }
 
-#story {
-  position: relative;
-  z-index: 1;
+/* flashback: desaturated backdrop copy + Paper Cream wash */
+.bg-flashback {
+  background: linear-gradient(180deg, var(--twilight-slate), var(--paper-cream));
+  opacity: 0;
 }
+
+.bg-flashback .bg-photo { filter: grayscale(0.85) sepia(0.15); }
+
+.bg-flashback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(247, 241, 232, 0.45);
+}
+
+/* Fixed stage holds every beat; the track gives the page its scroll length */
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+#track { position: relative; z-index: 0; }
+
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Reduced motion: beats stack in normal flow */
+.is-reduced #stage { position: relative; inset: auto; overflow: visible; }
+.is-reduced #track { display: none; }
 
 .boot-error {
   position: fixed;

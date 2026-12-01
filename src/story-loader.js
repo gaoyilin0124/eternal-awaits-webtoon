@@ -1,17 +1,15 @@
-// Fetch + validate story.json and derive a frozen, normalized model.
+// Fetch + validate story.json and derive a frozen, normalized beat model.
 // The raw story object is never mutated; everything returned is a new frozen object.
+//
+// Normalized step = { kind, overlay|null, text[], sfx[] , pose? }
+//   scene      kinds: pose (sprite in place), final (sprite final image), walk (path sprite), bubble
+//   narration  kinds: label, line, image, side
+//   end        kinds: line, credits
 
-import { assetUrl } from './config.js';
+import { assetUrl, WALK_STEPS } from './config.js';
+import { checkBeat, checkTop, isObj, isStr } from './validate.js';
 
-const SECTIONS = ['heaven', 'earth'];
-const EDGES = ['feather', 'hard'];
-const TEXT_TYPES = ['bubble', 'caption'];
-const TAILS = ['bl', 'br', 'tl', 'tr'];
 const NO_CROP = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
-
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isStr = (v) => typeof v === 'string' && v.length > 0;
-const isPct = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
 
 function deepFreeze(value) {
   if (value && typeof value === 'object') {
@@ -21,157 +19,135 @@ function deepFreeze(value) {
   return value;
 }
 
-/** Collects validation problems for one owner (scene id / "title" / ...). */
-function checker(owner, errors) {
-  const fail = (field, msg) => errors.push(`[story.json] ${owner}: "${field}" ${msg}`);
+const step = (kind, extra = {}) => ({ kind, overlay: null, text: [], sfx: [], ...extra });
+
+function normalizeSprite(s) {
+  if (!s) return null;
   return {
-    fail,
-    str(v, field, optional = false) {
-      if (v === undefined && optional) return true;
-      if (!isStr(v)) return fail(field, 'must be a non-empty string'), false;
-      return true;
-    },
-    pct(v, field, optional = false) {
-      if (v === undefined && optional) return true;
-      if (!isPct(v)) return fail(field, `must be a number 0–100 (got ${JSON.stringify(v)})`), false;
-      return true;
-    },
-    oneOf(v, list, field) {
-      if (!list.includes(v)) return fail(field, `must be one of ${list.join('|')} (got ${JSON.stringify(v)})`), false;
-      return true;
-    },
+    sheet: s.sheet,
+    frames: s.frames,
+    layout: s.layout ?? 'row',
+    cells: s.cells ? s.cells.map((r) => ({ ...r })) : null,
+    inPlace: s.inPlace === true,
+    finalImage: s.finalImage ?? null,
+    box: s.box ? { ...s.box } : null,
+    path: (s.path ?? []).map((pt) => ({ ...pt })),
+    drive: s.drive ?? 'scroll',
+    fps: s.fps ?? 8,
   };
 }
 
-function checkBox(box, field, c) {
-  if (!isObj(box)) return c.fail(field, 'must be an object {x,y,w[,h]}'), false;
+/** Sprite steps come first: in place = poses 2..n (+ final image); path walk = reserved pin length. */
+function spriteSteps(sprite) {
+  if (!sprite) return [];
+  if (!sprite.inPlace) return Array.from({ length: WALK_STEPS }, () => step('walk'));
+  const poses = Array.from({ length: sprite.frames - 1 }, (_, i) => step('pose', { pose: i + 1 }));
+  return sprite.finalImage ? [...poses, step('final')] : poses;
+}
+
+function sceneSteps(raw, sprite) {
+  const own = (raw.steps ?? []).map((s) => step(s.overlay || s.text ? 'bubble' : 'sfx', {
+    overlay: s.overlay ?? null,
+    text: (s.text ?? []).map((t) => ({ tail: 'bl', ...t })),
+    sfx: s.sfx ? [s.sfx] : [],
+  }));
+  return [...spriteSteps(sprite), ...own];
+}
+
+function narrationSteps(raw) {
+  const steps = [
+    ...(raw.label ? [step('label')] : []),
+    ...(raw.lines ?? []).map((_, i) => step('line', { line: i })),
+    ...(raw.image ? [step('image')] : []),
+    ...(raw.side ? [step('side')] : []),
+  ];
+  if (raw.sfx && steps.length) steps[0] = { ...steps[0], sfx: [raw.sfx] };
+  return steps;
+}
+
+function endSteps(raw, hasCredits) {
   return [
-    c.pct(box.x, `${field}.x`),
-    c.pct(box.y, `${field}.y`),
-    c.pct(box.w, `${field}.w`),
-    c.pct(box.h, `${field}.h`, true),
-  ].every(Boolean);
+    ...(raw.lines ?? []).map((_, i) => step('line', { line: i })),
+    ...(raw.credits && hasCredits ? [step('credits')] : []),
+  ];
 }
 
-const REMOVED_KEYS = ['bg', 'cat', 'spot', 'frames'];
-
-function checkRemoved(raw, c) {
-  const found = REMOVED_KEYS.filter((k) => k in raw);
-  found.forEach((k) => c.fail(k, 'was removed in the 2026-11-29 scope change (no cat jump); delete it'));
-  return found.length === 0;
+function labelFor(raw, sceneNo) {
+  if (raw.type === 'cover') return 'Cover';
+  const fromId = /^scene(\d+)$/.exec(raw.id);
+  if (raw.type === 'scene') return `Scene ${fromId ? fromId[1] : sceneNo}`;
+  if (raw.type === 'end') return 'End';
+  return raw.image ? 'Text panel' : 'Narration';
 }
 
-function checkCrop(crop, c) {
-  if (crop === undefined) return true;
-  if (!isObj(crop)) return c.fail('crop', 'must be an object'), false;
-  const ok = ['top', 'right', 'bottom', 'left'].map((k) => c.pct(crop[k] ?? 0, `crop.${k}`)).every(Boolean);
-  if (!ok) return false;
-  const h = (crop.left ?? 0) + (crop.right ?? 0);
-  const v = (crop.top ?? 0) + (crop.bottom ?? 0);
-  if (h >= 100 || v >= 100) return c.fail('crop', 'insets leave no visible area'), false;
-  return true;
-}
-
-function checkText(text, c) {
-  if (text === undefined) return true;
-  if (!Array.isArray(text)) return c.fail('text', 'must be an array'), false;
-  return text.map((slot, i) => {
-    const f = `text[${i}]`;
-    if (!isObj(slot)) return c.fail(f, 'must be an object'), false;
-    return [
-      c.oneOf(slot.type, TEXT_TYPES, `${f}.type`),
-      c.pct(slot.x, `${f}.x`), c.pct(slot.y, `${f}.y`), c.pct(slot.w, `${f}.w`),
-      slot.tail === undefined || c.oneOf(slot.tail, TAILS, `${f}.tail`),
-      typeof slot.content === 'string' || (c.fail(`${f}.content`, 'must be a string'), false),
-    ].every(Boolean);
-  }).every(Boolean);
-}
-
-function checkAudioRef(audio, c) {
-  if (audio === undefined) return true;
-  if (!isObj(audio)) return c.fail('audio', 'must be an object'), false;
-  const okBed = c.str(audio.bed, 'audio.bed', true);
-  const okSfx = audio.sfx === undefined || (Array.isArray(audio.sfx) && audio.sfx.every(isStr))
-    || (c.fail('audio.sfx', 'must be an array of sfx keys'), false);
-  return okBed && okSfx;
-}
-
-function checkSlide(raw, owner, errors, isCover) {
-  const c = checker(owner, errors);
-  if (!isObj(raw)) return c.fail(owner, 'must be an object'), false;
-  return [
-    isCover || c.str(raw.id, 'id'),
-    c.oneOf(raw.section, SECTIONS, 'section'),
-    c.str(raw.image, 'image'),
-    checkRemoved(raw, c),
-    checkCrop(raw.crop, c),
-    raw.edge === undefined || c.oneOf(raw.edge, EDGES, 'edge'),
-    checkText(raw.text, c),
-    checkAudioRef(raw.audio, c),
-  ].every(Boolean);
-}
-
-function normalizeSlide(raw, index, isCover, number = index) {
+function normalizeBeat(raw, index, sceneNo, hasCredits) {
+  const sprite = raw.type === 'scene' ? normalizeSprite(raw.sprite) : null;
+  const isPng = isStr(raw.image) && /\.png$/i.test(raw.image);
+  const steps = {
+    cover: () => [], scene: () => sceneSteps(raw, sprite), narration: () => narrationSteps(raw), end: () => endSteps(raw, hasCredits),
+  }[raw.type]();
   return {
     index,
-    isCover,
-    id: isCover ? 'cover' : raw.id,
-    label: isCover ? 'Cover' : `Scene ${number}`,
+    type: raw.type,
+    id: raw.id,
+    label: labelFor(raw, sceneNo),
     section: raw.section,
-    image: raw.image,
+    image: raw.image ?? null,
+    transparent: isPng,
+    edge: isPng ? 'hard' : (raw.edge ?? 'feather'),
+    treatment: isPng ? 'none' : (raw.treatment ?? 'default'),
     crop: { ...NO_CROP, ...(raw.crop ?? {}) },
-    edge: raw.edge ?? 'feather',
-    text: (raw.text ?? []).map((t) => ({ tail: 'bl', ...t })),
-    audio: { bed: raw.audio?.bed ?? raw.section, sfx: [...(raw.audio?.sfx ?? [])] },
+    labelImage: raw.label?.image ?? null,
+    side: raw.side ? { image: raw.side.image, position: raw.side.position ?? 'right' } : null,
+    lines: [...(raw.lines ?? [])],
+    sprite,
+    steps,
   };
-}
-
-function checkTop(story, errors) {
-  const c = checker('story', errors);
-  if (!isObj(story)) return c.fail('root', 'must be an object'), false;
-  const t = checker('title', errors);
-  const okTitle = isObj(story.title)
-    ? [t.str(story.title.image, 'image'), checkBox({ ...story.title.position, h: undefined }, 'position', t),
-      story.title.fadeMs === undefined || (typeof story.title.fadeMs === 'number' && story.title.fadeMs >= 0)
-        || (t.fail('fadeMs', 'must be a number ≥ 0'), false)].every(Boolean)
-    : (c.fail('title', 'is required'), false);
-  const okScenes = Array.isArray(story.scenes) || (c.fail('scenes', 'must be an array'), false);
-  const okAudio = story.audio === undefined || isObj(story.audio) || (c.fail('audio', 'must be an object'), false);
-  return okTitle && okScenes && okAudio;
 }
 
 function normalizeAudio(audio) {
-  return { beds: { ...(audio?.beds ?? {}) }, sfx: { ...(audio?.sfx ?? {}) } };
+  return {
+    beds: { ...(audio?.beds ?? {}) },
+    sfx: { ...(audio?.sfx ?? {}) },
+    credits: [...(audio?.credits ?? [])].filter((line) => line !== ''),
+  };
+}
+
+function checkOrder(raw, i, count, errors) {
+  if (raw.type === 'cover' && i !== 0) errors.push(`[story.json] ${raw.id}: cover must be the first beat`);
+  if (raw.type === 'end' && i !== count - 1) errors.push(`[story.json] ${raw.id}: end must be the last beat`);
 }
 
 /**
- * Validate a parsed story. Fatal problems throw; a bad scene is skipped (console.error).
+ * Validate a parsed story. Fatal problems throw; a bad beat is skipped (console.error).
  * @param {unknown} story
- * @returns {{ title: object, slides: object[], audio: object }}
+ * @returns {{ title: object, beats: object[], audio: object }}
  */
 export function buildModel(story) {
   const fatal = [];
-  if (!checkTop(story, fatal) || !checkSlide(story.cover, 'cover', fatal, true)) {
-    throw new Error(fatal.join('\n'));
-  }
-  const slides = [normalizeSlide(story.cover, 0, true)];
+  if (!checkTop(story, fatal)) throw new Error(fatal.join('\n'));
+  if (story.beats[0]?.type !== 'cover') throw new Error('[story.json] beats[0] must be the cover');
+  const audio = normalizeAudio(story.audio);
+  const beats = [];
   const seen = new Set();
-  story.scenes.forEach((raw, i) => {
+  let sceneNo = 0;
+  story.beats.forEach((raw, i) => {
     const errors = [];
-    const owner = isObj(raw) && isStr(raw.id) ? raw.id : `scenes[${i}]`;
-    const ok = checkSlide(raw, owner, errors, false);
-    if (ok && seen.has(raw.id)) errors.push(`[story.json] ${owner}: duplicate id`);
+    const owner = isObj(raw) && isStr(raw.id) ? raw.id : `beats[${i}]`;
+    if (checkBeat(raw, owner, errors)) checkOrder(raw, i, story.beats.length, errors);
+    if (seen.has(owner)) errors.push(`[story.json] ${owner}: duplicate id`);
     if (errors.length) {
       errors.forEach((e) => console.error(e));
       console.error(`[story.json] ${owner}: skipped`);
       return;
     }
-    seen.add(raw.id);
-    slides.push(normalizeSlide(raw, slides.length, false, i + 1));
+    seen.add(owner);
+    if (raw.type === 'scene') sceneNo += 1;
+    beats.push(normalizeBeat(raw, beats.length, sceneNo, audio.credits.length > 0));
   });
-  if (slides.length < 2) throw new Error('[story.json] no valid scenes');
+  if (beats.length < 2) throw new Error('[story.json] no valid beats after the cover');
   const title = { fadeMs: 1800, ...story.title, position: { ...story.title.position } };
-  return deepFreeze({ title, slides, audio: normalizeAudio(story.audio) });
+  return deepFreeze({ title, beats, audio });
 }
 
 /** Fetch and validate story.json. Throws with a readable message on failure. */

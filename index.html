@@ -4,13 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Eternal Awaits</title>
+    <link rel="preload" href="/fonts/mansalva-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="bg" aria-hidden="true">
-      <div class="bg-layer bg-heaven"></div>
+      <div class="bg-layer bg-base"></div>
       <div class="bg-layer bg-earth"></div>
+      <div class="bg-layer bg-flashback"></div>
     </div>
-    <main id="story" aria-label="Comic"></main>
+    <main id="stage" aria-label="Comic"></main>
+    <div id="track" aria-hidden="true"></div>
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

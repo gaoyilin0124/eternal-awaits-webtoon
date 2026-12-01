@@ -1,6 +1,6 @@
 // Optional audio (never breaks the site): Howler beds + SFX.
 //   - nothing plays before the first user gesture; muted by default (localStorage)
-//   - beds loop; volume per bed = volumeIn × volumeOut (Boat pattern), scrubbed by the cursor
+//   - beds loop; volume per bed follows the section weights, scrubbed by scroll
 //   - missing files: one console.warn at boot, then silent forever (never requested)
 
 import { Howl } from 'howler';
@@ -39,14 +39,13 @@ function makeHowl(path, loop) {
   });
 }
 
-/** Bed weights for a cursor: the bed of slide k fades out (volumeOut) as slide k+1's fades in (volumeIn). */
-function bedWeights(slides, cursor) {
-  const k = Math.min(Math.floor(cursor), slides.length - 1);
-  const p = cursor - k;
-  const out = slides[k].audio.bed;
-  const into = slides[Math.min(k + 1, slides.length - 1)].audio.bed;
-  const weights = { [out]: 1 - p };
-  weights[into] = (weights[into] ?? 0) + p;
+/** Bed weights from section weights: flashback uses the earth bed unless a flashback bed exists. */
+function bedWeights(beds, sections) {
+  const weights = {};
+  Object.entries(sections).forEach(([section, w]) => {
+    const bed = section === 'flashback' && !beds.flashback ? 'earth' : section;
+    weights[bed] = (weights[bed] ?? 0) + w;
+  });
   return weights;
 }
 
@@ -63,9 +62,8 @@ function buildToggle(onChange) {
 
 /**
  * @param {{beds: Record<string,string>, sfx: Record<string,string>}} audio
- * @param {object[]} slides
  */
-export function createAudio(audio, slides) {
+export function createAudio(audio) {
   reportMissing([...Object.values(audio.beds), ...Object.values(audio.sfx)], 'audio');
   let enabled = readEnabled();
   let unlocked = false;
@@ -106,10 +104,10 @@ export function createAudio(audio, slides) {
   });
 
   return {
-    /** Per-frame bed volumes from the cursor. */
-    render(cursor) {
+    /** Per-frame bed volumes from the section weights (volumeIn × volumeOut across a crossfade). */
+    render(sections) {
       if (!beds || !enabled) return;
-      const weights = bedWeights(slides, cursor);
+      const weights = bedWeights(audio.beds, sections);
       beds.forEach((howl, name) => {
         if (!howl) return;
         const v = weights[name] ?? 0;

@@ -1,4 +1,4 @@
-// Global runtime flags + URL helper. Read-only after module load.
+// Global runtime flags, timing constants + URL helper. Read-only after module load.
 
 const params = new URLSearchParams(window.location.search);
 const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,11 +9,37 @@ export const IS_DEBUG = params.has('debug');
 export const SHOW_DEV = IS_DEV || IS_DEBUG;
 export const REDUCED_MOTION = reducedQuery.matches;
 
-/** Pin length per scene, as a fraction of viewport height. */
-export const PIN_LENGTH = 1;
-/** Lazy-load window around the current scene index. */
+/**
+ * Scroll lengths, in viewport heights (1 = 100vh of scrolling).
+ *   hold (pin) = first + (steps - 1) * step + dwell   (beats with steps)
+ *              = base                                  (beats without steps)
+ *   crossfade  = scrubbed fade between every pair of beats
+ */
+export const TIMING = Object.freeze({
+  coverHold: 0.5,
+  base: 0.8,
+  first: 0.35,
+  step: 0.6,
+  dwell: 0.55,
+  endTail: 0.3,
+  crossfade: 0.9,
+});
+
+/** Scroll must be idle this long before a half-finished crossfade snaps to its nearest end. */
+export const SNAP_IDLE_MS = 180;
+export const SNAP_DURATION_S = 0.6;
+
+/** Path-walk sprites (drive "scroll") reserve this many steps of pin length. */
+export const WALK_STEPS = 4;
+/** Path-walk sprites advance one frame every this fraction of the walk. */
+export const WALK_FRAME_EVERY = 0.04;
+
+/** Lazy-load window around the current beat index. */
 export const LOAD_BEHIND = 1;
 export const LOAD_AHEAD = 2;
+
+/** Aspect used before an image has loaded (final art canvas 2732×2048). */
+export const DEFAULT_AR = 2732 / 2048;
 
 /** Resolve a story.json path (relative to public/) under the Vite base. */
 export function assetUrl(path) {

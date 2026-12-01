@@ -1,4 +1,5 @@
-// ?debug: coordinate picker (click = point, Shift+drag = box) + text slot overlays.
+// ?debug: coordinate picker (click = point, Shift+drag = box), text-slot + sprite box/path
+// outlines, and a HUD with the current beat id + step index.
 // Coordinates are % of the frame (= visible, cropped image box), 1 decimal.
 
 import { el } from './dom.js';
@@ -15,24 +16,37 @@ function pctIn(frame, clientX, clientY) {
   };
 }
 
-function boxStyle(node, { x, y, w, h }) {
+function box(className, label, { x, y, w, h }) {
+  const node = el('div', `debug-box ${className}`);
   node.style.left = `${x}%`;
   node.style.top = `${y}%`;
   node.style.width = `${w}%`;
   if (h) node.style.height = `${h}%`;
-  else node.style.aspectRatio = '1';
+  else node.style.aspectRatio = '3 / 1';
+  node.dataset.label = label;
+  return node;
+}
+
+function spriteOutlines(sprite, layer) {
+  if (!sprite || sprite.inPlace) return;
+  sprite.path.forEach((pt, i) => {
+    const dot = el('div', 'debug-dot');
+    dot.style.left = `${pt.x}%`;
+    dot.style.top = `${pt.y}%`;
+    dot.dataset.label = `path ${i}`;
+    layer.append(dot);
+  });
+  layer.append(box('debug-box--sprite', 'sprite box', { ...sprite.box, h: 0 }));
 }
 
 function overlayFor(view) {
-  const { slide, frame } = view;
+  const { beat, frame } = view;
+  if (!frame || beat.type !== 'scene') return;
   const layer = el('div', 'debug-layer');
-  slide.text.forEach((t, i) => {
-    const box = el('div', 'debug-box debug-box--text');
-    boxStyle(box, { x: t.x, y: t.y, w: t.w, h: 0 });
-    box.style.aspectRatio = '3 / 1';
-    box.dataset.label = `${t.type} ${i}`;
-    layer.append(box);
-  });
+  beat.steps.forEach((s, i) => s.text.forEach((t, j) => {
+    layer.append(box('debug-box--text', `step ${i + 1} ${t.type} ${j}`, { x: t.x, y: t.y, w: t.w, h: 0 }));
+  }));
+  spriteOutlines(beat.sprite, layer);
   frame.append(layer);
 }
 
@@ -75,20 +89,26 @@ function attachPicker(toast) {
     const end = pctIn(frame, e.clientX, e.clientY);
     const moved = Math.abs(end.x - start.x) + Math.abs(end.y - start.y) > 0.5;
     const value = shift && moved
-      ? {
-        x: Math.min(start.x, end.x),
-        y: Math.min(start.y, end.y),
-        w: round1(Math.abs(end.x - start.x)),
-        h: round1(Math.abs(end.y - start.y)),
-      }
+      ? { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), w: round1(Math.abs(end.x - start.x)), h: round1(Math.abs(end.y - start.y)) }
       : { x: end.x, y: end.y, w: 0 };
     copy(JSON.stringify(value), toast);
   });
 }
 
-/** Enable debug overlays + picker for all slide views. */
+/**
+ * Enable debug overlays + picker + HUD.
+ * @returns {{hud: (beatId:string, step:number, steps:number, pos:number) => void}}
+ */
 export function initDebug(views) {
   document.documentElement.classList.add('is-debug');
   views.forEach(overlayFor);
   attachPicker(createToast());
+  const hud = el('div', 'debug-hud', { 'aria-hidden': 'true' });
+  document.body.append(hud);
+  return {
+    hud(beatId, step, steps, pos) {
+      const text = `${beatId} · step ${step}/${steps} · ${pos.toFixed(2)}vh`;
+      if (hud.textContent !== text) hud.textContent = text;
+    },
+  };
 }

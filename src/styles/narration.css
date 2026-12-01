@@ -1,0 +1,113 @@
+/* Narration + end beats: centered column over the section background. */
+
+:root {
+  --font-narration: 'Mansalva', 'Comic Sans MS', cursive;
+  --narration-blue: #3C6EE6;
+}
+
+.narr {
+  position: relative;
+  z-index: 2;
+  width: min(32em, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2em;
+  text-align: center;
+  font-family: var(--font-narration);
+  font-size: clamp(20px, 2.4vw, 34px);
+  line-height: 1.35;
+  color: var(--narration-blue);
+}
+
+.narr-lines { display: flex; flex-direction: column; gap: 0.8em; }
+
+.narr-line {
+  margin: 0;
+  filter: url(#crayon);
+  user-select: text;
+}
+
+/* Reveal: fade + rise 12px */
+.rise {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+.rise.is-shown { opacity: 1; transform: none; }
+
+.fade { opacity: 0; transition: opacity 0.6s ease-out; }
+.fade.is-shown { opacity: 1; }
+
+.is-reduced .rise,
+.is-reduced .fade { transform: none; transition: none; }
+
+/* Empty line (dev / ?debug only) */
+.narr-line--empty {
+  min-width: 12em;
+  min-height: 1.6em;
+  border: 2px dashed var(--twilight-slate);
+  filter: none;
+}
+
+.narr-line--empty::before {
+  content: attr(data-dev-label);
+  font: 600 12px/1.6 ui-monospace, monospace;
+  color: var(--twilight-slate);
+}
+
+/* Location label: full-canvas lettering, laid over the stage like a scene frame */
+.label-frame { z-index: 1; pointer-events: none; }
+
+/* Text-image panels (+ optional side image), no feather, no filter */
+.narr-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  width: 90vw;
+  max-width: 90vw;
+}
+
+.narr:has(.narr-media) { width: auto; }
+
+.narr-image,
+.narr-side {
+  display: block;
+  min-width: 0;
+  max-width: 80vw;
+  max-height: 70vh;
+  max-height: 70svh;
+  object-fit: contain;
+}
+
+.narr-image { width: 80vw; height: 70vh; height: 70svh; }
+
+.narr-media.has-side .narr-image,
+.narr-media.has-side .narr-side { width: auto; max-width: 43vw; }
+
+.narr-media.side-left { flex-direction: row-reverse; }
+
+@media (max-width: 700px) {
+  .narr-media.has-side { flex-direction: column; }
+  .narr-media.has-side .narr-image,
+  .narr-media.has-side .narr-side { max-width: 90vw; max-height: 40vh; }
+  .narr-line { filter: none; }
+}
+
+.narr-missing { width: 60vw; min-height: 6em; }
+
+/* End credits */
+.credits {
+  font-family: var(--ui-font);
+  font-size: clamp(10px, 1.1vw, 13px);
+  line-height: 1.5;
+  color: var(--tuxedo-charcoal);
+  text-align: left;
+  max-width: 44em;
+}
+
+.credit-line { margin: 0 0 0.6em; overflow-wrap: anywhere; }
+
+.credit-line a { color: inherit; }

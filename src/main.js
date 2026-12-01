@@ -1,20 +1,30 @@
-// Boot: load story.json, build DOM, wire scroll engine + subsystems.
+// Boot: load story.json, build beat DOM, wire scroll map + subsystems.
+//
+//   story.json → story-loader (validate, normalize) → beat views (scenes / narration)
+//   scroll position → timeline.locate → { beat k, local, crossfade p }
+//     → transitions (opacity/scale) · steps (reveals + sfx) · sprite · backgrounds · audio
 
 import './styles/base.css';
 import './styles/scenes.css';
 import './styles/text.css';
+import './styles/narration.css';
+import './styles/sprite.css';
 import './styles/debug.css';
 import { loadStory } from './story-loader.js';
-import { reportMissing } from './assets.js';
-import { IS_DEBUG } from './config.js';
-import { buildSlideView, requestSlide, loadWindow, slideOpacity } from './scenes.js';
+import { IS_DEBUG, REDUCED_MOTION, LOAD_AHEAD, LOAD_BEHIND } from './config.js';
+import { buildSceneView } from './scenes.js';
+import { buildNarrationView } from './narration.js';
 import { buildTitle, fadeInTitle } from './cover.js';
-import { createBackgrounds, earthWeight } from './backgrounds.js';
+import { createBackgrounds, sectionWeights } from './backgrounds.js';
 import { createScrollEngine } from './scroll.js';
+import { buildTimeline, locate, stepsAt } from './timeline.js';
+import { beatVisual } from './transitions.js';
+import { createStepper } from './steps.js';
 import { initDebug } from './debug.js';
-import { createTextSlots } from './text-slots.js';
 import { createAudio } from './audio.js';
 import { setStyle } from './dom.js';
+
+const BACKDROP = 'art/background.jpg';
 
 function showBootError(err) {
   console.error(err);
@@ -24,62 +34,100 @@ function showBootError(err) {
   document.body.append(pre);
 }
 
-/** The slide the reader is "in": switches halfway through each crossfade. */
-function currentSlide(cursor) {
-  return Math.round(cursor);
-}
-
-function warnMissingImages(model) {
-  const paths = model.slides.map((s) => s.image);
-  reportMissing([model.title.image, ...paths], 'image');
-}
-
 function buildViews(model) {
-  const root = document.getElementById('story');
-  const views = model.slides.map((slide) => buildSlideView(slide));
-  views.forEach((v) => root.append(v.section));
+  const stage = document.getElementById('stage');
+  const views = model.beats.map((beat) => (beat.type === 'narration' || beat.type === 'end'
+    ? buildNarrationView(beat, model.audio.credits)
+    : buildSceneView(beat)));
+  views.forEach((v) => stage.append(v.root));
   return views;
+}
+
+function loadWindow(views, k) {
+  const from = Math.max(0, k - LOAD_BEHIND);
+  const to = Math.min(views.length - 1, k + LOAD_AHEAD);
+  for (let i = from; i <= to; i += 1) views[i].load();
 }
 
 function startCover(model, views) {
   const titleNode = buildTitle(model.title, views[0]);
-  const coverReady = requestSlide(views[0]);
-  requestSlide(views[1]);
-  if (views[2]) requestSlide(views[2]);
-  fadeInTitle(titleNode, model.title, coverReady);
+  fadeInTitle(titleNode, model.title, views[0].load());
+  loadWindow(views, 0);
+}
+
+function paintBeat(view, visual, active) {
+  const { root } = view;
+  setStyle(root, 'opacity', visual.opacity.toFixed(3));
+  setStyle(root, 'transform', visual.scale === 1 ? 'none' : `scale(${visual.scale.toFixed(4)})`);
+  setStyle(root, 'visibility', visual.opacity > 0 ? 'visible' : 'hidden');
+  root.classList.toggle('is-active', active);
+}
+
+function createRenderer(model, views, timeline, sys) {
+  let lastPos = -1;
+  let lastK = -1;
+  const hasLoop = views.some((v) => v.beat.sprite?.drive === 'loop');
+  return (pos, timeS) => {
+    if (pos === lastPos && !hasLoop) return;
+    lastPos = pos;
+    const loc = locate(timeline, pos);
+    views.forEach((view, i) => {
+      const n = view.steps.length;
+      const shown = i < loc.k ? n : i > loc.k ? 0 : stepsAt(loc.local, n);
+      sys.stepper.set(i, shown, i === loc.k);
+      paintBeat(view, beatVisual(i, loc), i === loc.k || (i === loc.k + 1 && loc.p > 0));
+    });
+    [loc.k, loc.k + 1].filter((i) => views[i]?.sprite).forEach((i) => {
+      const t = i === loc.k ? Math.min(1, loc.local / timeline.segs[i].hold) : 0;
+      views[i].sprite.update(t, timeS);
+    });
+    const weights = sectionWeights(model.beats, loc);
+    sys.backgrounds.render(weights);
+    sys.audio.render(weights);
+    if (loc.k !== lastK) {
+      lastK = loc.k;
+      loadWindow(views, loc.k);
+    }
+    sys.debug?.hud(model.beats[loc.k].id, sys.stepper.shownOf(loc.k), views[loc.k].steps.length, pos);
+  };
+}
+
+/** Reduced motion: beats stack in normal flow with every step visible; no pin, scrub or smooth scroll. */
+function startReduced(model, views, sys) {
+  document.documentElement.classList.add('is-reduced');
+  views.forEach((v, i) => {
+    sys.stepper.set(i, v.steps.length);
+    v.sprite?.showEnd();
+  });
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const i = views.findIndex((v) => v.root === e.target);
+    loadWindow(views, i);
+    const weights = sectionWeights(model.beats, { k: i, p: 0 });
+    sys.backgrounds.render(weights);
+    sys.audio.render(weights);
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  views.forEach((v) => io.observe(v.root));
 }
 
 async function boot() {
   const model = await loadStory();
-  warnMissingImages(model);
   const views = buildViews(model);
   startCover(model, views);
-  if (IS_DEBUG) initDebug(views);
-
-  const backgrounds = createBackgrounds();
-  const renderText = createTextSlots(views);
-  const audio = createAudio(model.audio, model.slides);
-  const engine = createScrollEngine(views.map((v) => v.section));
-
-  let lastIndex = -1;
-  let lastCurrent = 0;
-  engine.onFrame((cursor) => {
-    const opacities = views.map((v, i) => slideOpacity(i, cursor));
-    backgrounds.render(earthWeight(model.slides, cursor));
-    views.forEach((v, i) => setStyle(v.frame, 'opacity', String(opacities[i])));
-    renderText(cursor);
-    audio.render(cursor);
-    const current = currentSlide(cursor);
-    if (current !== lastCurrent) {
-      lastCurrent = current;
-      model.slides[current].audio.sfx.forEach((name) => audio.play(name));
-    }
-    const index = Math.round(cursor);
-    if (index !== lastIndex) {
-      lastIndex = index;
-      loadWindow(views, index);
-    }
-  });
+  const audio = createAudio(model.audio);
+  const sys = {
+    audio,
+    backgrounds: createBackgrounds(BACKDROP),
+    stepper: createStepper(views, (name) => audio.play(name)),
+    debug: IS_DEBUG ? initDebug(views) : null,
+  };
+  if (REDUCED_MOTION) {
+    startReduced(model, views, sys);
+    return;
+  }
+  const timeline = buildTimeline(model.beats, views.map((v) => v.steps.length));
+  const engine = createScrollEngine(document.getElementById('track'), timeline);
+  engine.onFrame(createRenderer(model, views, timeline, sys));
 }
 
 boot().catch(showBootError);

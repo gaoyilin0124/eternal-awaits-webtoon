@@ -1,44 +1,64 @@
-/* Slides: one viewport page each; the frame is the visible (cropped) image box. */
+/* Beats: each is one full-viewport page inside the fixed stage; the frame is the visible image box. */
 
-.slide {
-  position: relative;
-  height: 100vh;
-  height: var(--vh);
+.beat {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 50%;
 }
 
-.slide-stage {
+.beat.is-active { will-change: opacity, transform; }
+
+.beat-stage {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: var(--vh);
+  height: 100%;
   display: grid;
   place-items: center;
   overflow: hidden;
 }
 
+.beat-stage > * { grid-area: 1 / 1; }
+
+.is-reduced .beat {
+  position: relative;
+  inset: auto;
+  height: 100vh;
+  height: var(--vh);
+  opacity: 1;
+  visibility: visible;
+}
+
 .frame {
   --feather: 6%;
   position: relative;
-  /* contain: fit the cropped aspect inside the viewport (mobile: scale to width) */
+  /* contain: fit the (cropped) aspect inside the viewport (mobile: scale to width) */
   width: min(100vw, var(--vh) * var(--ar));
   aspect-ratio: var(--ar);
   container-type: inline-size;
 }
 
-.art {
+.art,
+.overlays,
+.sprite-layer {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.art-img {
+.overlays,
+.sprite-layer { pointer-events: none; }
+
+/* Any team image drawn on the scene canvas (scene, final image, bubbles, sprite poses) */
+.canvas-img {
   position: absolute;
-  left: var(--img-x);
-  top: var(--img-y);
-  width: var(--img-w);
-  height: var(--img-h);
+  left: var(--img-x, 0);
+  top: var(--img-y, 0);
+  width: var(--img-w, 100%);
+  height: var(--img-h, 100%);
   max-width: none;
-  clip-path: var(--clip);
+  clip-path: var(--clip, none);
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -53,6 +73,35 @@
     linear-gradient(to bottom, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
   mask-composite: intersect;
 }
+
+/* Sprite final image (scene 7): crossfades over the base image */
+.art-final {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.art-final.is-shown { opacity: 1; }
+
+/* Flashback treatment (code-only): sepia + soft radial vignette */
+.frame.is-treated .art { filter: sepia(0.35) saturate(0.8); }
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(48, 49, 47, 0.35) 100%);
+}
+
+/* Step reveals: bubble pop (scale from the bubble's own centre, slight overshoot) */
+.pop {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.3s ease-out, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pop.is-shown { opacity: 1; transform: none; }
+
+.is-reduced .pop { transform: none; transition: none; }
 
 /* Cover title (hand-lettered image), positioned in % of the cover frame */
 .title {
@@ -89,16 +138,9 @@
 
 .title-outline { width: 100%; }
 
-.missing-list {
+.overlay-missing {
   position: absolute;
-  z-index: 4;
-  right: 1%;
-  bottom: 1%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  pointer-events: none;
+  left: 30%;
+  width: 40%;
+  min-height: 3em;
 }
-
-.missing-badge { font-size: 11px; }

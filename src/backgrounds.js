@@ -1,23 +1,43 @@
-// Section background crossfade (heaven ↔ earth), driven by the scroll cursor.
+// Site backdrop (team background.jpg, fixed behind everything) + section tint layers
+// (spec Palette): heaven = none, earth = slate → gold glow, flashback = desaturated + cream wash.
 
-import { setStyle } from './dom.js';
+import { el, setStyle } from './dom.js';
+import { exists, loadImage } from './assets.js';
+import { smooth } from './transitions.js';
 
-const smooth = (t) => t * t * (3 - 2 * t);
+const SECTIONS = ['heaven', 'earth', 'flashback'];
 
-/** Earth weight 0..1 for a cursor position between slides a and b. */
-export function earthWeight(slides, cursor) {
-  const k = Math.min(Math.floor(cursor), slides.length - 1);
-  const p = cursor - k;
-  const a = slides[k].section === 'earth' ? 1 : 0;
-  const b = slides[Math.min(k + 1, slides.length - 1)].section === 'earth' ? 1 : 0;
-  return a + (b - a) * smooth(p);
+/**
+ * Section weights for a location: beat k's section blends into beat k+1's across the crossfade.
+ * @returns {Record<'heaven'|'earth'|'flashback', number>}
+ */
+export function sectionWeights(beats, loc) {
+  const weights = { heaven: 0, earth: 0, flashback: 0 };
+  const a = beats[loc.k].section;
+  const b = beats[Math.min(loc.k + 1, beats.length - 1)].section;
+  const e = smooth(loc.p);
+  weights[a] += 1 - e;
+  weights[b] += e;
+  return weights;
 }
 
-export function createBackgrounds() {
-  const earth = document.querySelector('.bg-earth');
+/** @param {string} photoPath backdrop image (relative to public/) */
+export function createBackgrounds(photoPath) {
+  const root = document.getElementById('bg');
+  if (exists(photoPath)) {
+    const photo = el('img', 'bg-photo', { alt: '', decoding: 'async' });
+    const gray = el('img', 'bg-photo', { alt: '', decoding: 'async' });
+    root.querySelector('.bg-base').after(photo);
+    root.querySelector('.bg-flashback').prepend(gray);
+    loadImage(photo, photoPath);
+    loadImage(gray, photoPath);
+  } else {
+    loadImage(new Image(), photoPath); // warns once; CSS gradient fallback stays
+  }
+  const layers = Object.fromEntries(SECTIONS.slice(1).map((s) => [s, root.querySelector(`.bg-${s}`)]));
   return {
-    render(weight) {
-      setStyle(earth, 'opacity', weight.toFixed(3));
+    render(weights) {
+      Object.entries(layers).forEach(([s, node]) => setStyle(node, 'opacity', weights[s].toFixed(3)));
     },
   };
 }

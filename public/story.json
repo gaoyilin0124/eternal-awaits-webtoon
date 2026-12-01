@@ -1,6 +1,6 @@
 {
   "_notes": [
-    "crop values hide the Procreate UI of the demo screenshots; set crop to all 0 (or remove it) for final art."
+    "DEMO data (prompt 2 step 2): demo roughs with crop; scene2 overlays + scene7 sprite are intentionally missing (dev outlines); scene12 = flashback test."
   ],
   "title": {
     "image": "art/title.png",
@@ -11,281 +11,280 @@
     },
     "fadeMs": 1800
   },
-  "cover": {
-    "image": "art/cover.jpg",
-    "section": "heaven"
-  },
-  "scenes": [
+  "beats": [
     {
+      "type": "cover",
+      "id": "cover",
+      "image": "art/cover.jpg",
+      "section": "heaven"
+    },
+    {
+      "type": "narration",
+      "id": "n-intro",
+      "section": "heaven",
+      "lines": [
+        ""
+      ]
+    },
+    {
+      "type": "scene",
       "id": "scene1",
       "section": "heaven",
       "image": "art/scene1.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene2",
       "section": "heaven",
       "image": "art/scene2.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [
+      "steps": [
         {
-          "type": "bubble",
-          "x": 28,
-          "y": 4,
-          "w": 24,
-          "tail": "bl",
-          "content": ""
+          "overlay": "art/scene2-bubble-01.png"
         },
         {
-          "type": "caption",
-          "x": 3,
-          "y": 3,
-          "w": 22,
-          "content": ""
+          "overlay": "art/scene2-bubble-02.png",
+          "sfx": "page"
+        },
+        {
+          "text": [
+            {
+              "type": "bubble",
+              "x": 28,
+              "y": 4,
+              "w": 24,
+              "tail": "bl",
+              "content": ""
+            }
+          ]
         }
-      ],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      ]
     },
     {
+      "type": "scene",
       "id": "scene3",
       "section": "heaven",
       "image": "art/scene3.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene4",
       "section": "heaven",
       "image": "art/scene4.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene5",
       "section": "heaven",
       "image": "art/scene5.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene6",
       "section": "heaven",
       "image": "art/scene6.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene7",
       "section": "heaven",
       "image": "art/scene7.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
+      "steps": [],
+      "sprite": {
+        "sheet": "art/scene7-walk.png",
+        "frames": 3,
+        "layout": "row",
+        "box": {
+          "x": 10,
+          "y": 55,
+          "w": 18
+        },
+        "path": [
+          {
+            "x": 10,
+            "y": 55
+          },
+          {
+            "x": 60,
+            "y": 55
+          }
+        ],
+        "drive": "scroll"
       }
     },
     {
+      "type": "scene",
       "id": "scene8",
       "section": "heaven",
       "image": "art/scene8.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene9",
       "section": "heaven",
       "image": "art/scene9.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene10",
       "section": "earth",
       "image": "art/scene10.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "earth",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene11",
       "section": "earth",
       "image": "art/scene11.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "earth",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene12",
-      "section": "heaven",
+      "section": "flashback",
       "image": "art/scene12.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene13",
       "section": "heaven",
       "image": "art/scene13.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene14",
       "section": "heaven",
       "image": "art/scene14.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "heaven",
-        "sfx": []
-      }
+      "steps": []
     },
     {
+      "type": "scene",
       "id": "scene15",
       "section": "earth",
       "image": "art/scene15.jpg",
+      "edge": "feather",
       "crop": {
         "top": 10.2,
         "right": 0.3,
         "bottom": 10.3,
         "left": 4.0
       },
-      "edge": "feather",
-      "text": [],
-      "audio": {
-        "bed": "earth",
-        "sfx": []
-      }
+      "steps": []
+    },
+    {
+      "type": "end",
+      "id": "end",
+      "section": "earth",
+      "lines": [
+        ""
+      ],
+      "credits": true
     }
   ],
   "audio": {
@@ -295,7 +294,10 @@
     },
     "sfx": {
       "door": "audio/door-creak.mp3",
-      "page": "audio/page-flip.mp3"
-    }
+      "page": "audio/page-flip.wav"
+    },
+    "credits": [
+      ""
+    ]
   }
 }
