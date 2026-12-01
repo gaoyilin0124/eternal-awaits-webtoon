@@ -35,7 +35,7 @@ function watchInput(state) {
 }
 
 function trySnap(state, lenis, timeline) {
-  if (!lenis || state.snapping || state.touching || lenis.isScrolling) return;
+  if (!lenis || state.auto || state.snapping || state.touching || lenis.isScrolling) return;
   if (performance.now() - state.lastMove < SNAP_IDLE_MS) return;
   const target = snapTarget(timeline, window.scrollY / state.vh);
   if (target === null) return;
@@ -49,11 +49,11 @@ function trySnap(state, lenis, timeline) {
 /**
  * @param {HTMLElement} track tall spacer that makes the page scrollable
  * @param {{total:number}} timeline
- * @returns {{ pos: () => number, onFrame: (fn: (pos:number, timeS:number) => void) => void, lenis: object|null }}
+ * @returns {{ pos: () => number, onFrame: Function, lenis: object|null, setAuto: (on:boolean) => void }}
  */
 export function createScrollEngine(track, timeline) {
   const lenis = initLenis();
-  const state = { vh: window.innerHeight, vw: window.innerWidth, lastMove: 0, touching: false, snapping: false };
+  const state = { vh: window.innerHeight, vw: window.innerWidth, lastMove: 0, touching: false, snapping: false, auto: false };
   const setHeight = () => { track.style.height = `${Math.ceil((timeline.total + 1) * state.vh)}px`; };
   setHeight();
   watchInput(state);
@@ -77,5 +77,11 @@ export function createScrollEngine(track, timeline) {
     const p = pos();
     listeners.forEach((fn) => fn(p, timeS));
   });
-  return { pos, onFrame: (fn) => listeners.push(fn), lenis };
+  return {
+    pos,
+    onFrame: (fn) => listeners.push(fn),
+    lenis,
+    /** Auto-scroll owns the page: no crossfade snapping while it runs. */
+    setAuto: (on) => { state.auto = on; },
+  };
 }

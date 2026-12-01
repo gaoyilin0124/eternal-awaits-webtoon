@@ -47,6 +47,7 @@ function spriteSteps(sprite) {
 function sceneSteps(raw, sprite) {
   const own = (raw.steps ?? []).map((s) => step(s.overlay || s.text ? 'bubble' : 'sfx', {
     overlay: s.overlay ?? null,
+    effect: s.effect ?? 'pop',
     text: (s.text ?? []).map((t) => ({ tail: 'bl', ...t })),
     sfx: s.sfx ? [s.sfx] : [],
   }));

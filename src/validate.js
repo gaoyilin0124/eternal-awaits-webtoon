@@ -9,6 +9,7 @@ const LAYOUTS = ['row', 'column', 'auto'];
 const DRIVES = ['scroll', 'loop'];
 const SIDES = ['right', 'left'];
 const TREATMENTS = ['default', 'none'];
+const EFFECTS = ['pop', 'shine'];
 const REMOVED_KEYS = ['bg', 'cat', 'spot', 'frames', 'text', 'audio'];
 const REMOVED_TOP = ['scenes', 'cover'];
 
@@ -74,6 +75,8 @@ function checkStep(step, i, c) {
   if (step.overlay !== undefined && step.text !== undefined) return c.fail(f, 'holds overlay and text; split into two steps');
   return [
     c.str(step.overlay, `${f}.overlay`, true),
+    c.oneOf(step.effect, EFFECTS, `${f}.effect`, true),
+    step.effect === undefined || step.overlay !== undefined || c.fail(`${f}.effect`, 'needs an overlay'),
     step.text === undefined || checkText(step.text, `${f}.text`, c),
     c.str(step.sfx, `${f}.sfx`, true),
   ].every(Boolean);

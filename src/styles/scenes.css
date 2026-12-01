@@ -144,3 +144,18 @@
   width: 40%;
   min-height: 3em;
 }
+
+/* Overlay effect "shine" (scene 8 light bulb): bigger pop, then a soft looping glow */
+.fx-shine { transform: scale(0.4); }
+
+.fx-shine.is-shown {
+  animation: shine 1.6s ease-in-out 0.45s infinite alternate;
+}
+
+@keyframes shine {
+  from { filter: drop-shadow(0 0 0 rgba(240, 198, 108, 0)) brightness(1); }
+  to { filter: drop-shadow(0 0 1.4cqw rgba(240, 198, 108, 0.95)) brightness(1.12); }
+}
+
+.is-reduced .fx-shine,
+.is-reduced .fx-shine.is-shown { transform: none; animation: none; }

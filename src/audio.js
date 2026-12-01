@@ -11,6 +11,8 @@ import { exists, reportMissing, warnMissing } from './assets.js';
 const STORAGE_KEY = 'eternal-awaits:sound';
 const VOLUME_EPSILON = 0.01;
 const SFX_VOLUME = 0.8;
+/** Background beds play at this fraction of full volume (Nick 2026-12-01: half). */
+const BED_VOLUME = 0.5;
 
 function readEnabled() {
   try {
@@ -56,7 +58,7 @@ function buildToggle(onChange) {
     btn.setAttribute('aria-pressed', String(on));
   };
   btn.addEventListener('click', () => onChange(paint));
-  document.body.append(btn);
+  (document.querySelector('.ui-bar') ?? document.body).append(btn);
   return paint;
 }
 
@@ -113,7 +115,7 @@ export function createAudio(audio) {
         const v = weights[name] ?? 0;
         if (Math.abs((volumes.get(name) ?? -1) - v) < VOLUME_EPSILON) return;
         volumes.set(name, v);
-        howl.volume(v);
+        howl.volume(v * BED_VOLUME);
       });
     },
     /** Fire a named SFX (no-op when muted, locked or missing). */

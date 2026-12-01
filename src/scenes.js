@@ -57,7 +57,7 @@ export function applyAspect(frame, img, crop) {
 /** Toggle a reveal class; used by every step. */
 export const revealer = (nodes) => (shown) => nodes.forEach((n) => n.classList.toggle('is-shown', shown));
 
-function overlayStep(path, i, layer, loaders) {
+function overlayStep(path, effect, i, layer, loaders) {
   if (!exists(path) && SHOW_DEV) {
     const box = missingOutline(path, 'overlay-missing pop');
     box.style.top = `${MISSING_TOP + i * MISSING_GAP}%`;
@@ -65,7 +65,7 @@ function overlayStep(path, i, layer, loaders) {
     loadImage(new Image(), path); // warns once
     return revealer([box]);
   }
-  const img = el('img', 'canvas-img overlay pop', { alt: '', decoding: 'async', draggable: 'false' });
+  const img = el('img', `canvas-img overlay pop fx-${effect}`, { alt: '', decoding: 'async', draggable: 'false' });
   layer.append(img);
   loaders.push(() => loadImage(img, path).then((ok) => {
     const b = ok ? alphaBox(img) : null;
@@ -76,7 +76,7 @@ function overlayStep(path, i, layer, loaders) {
 }
 
 function bubbleStep(step, i, layers, loaders) {
-  if (step.overlay) return overlayStep(step.overlay, i, layers.overlays, loaders);
+  if (step.overlay) return overlayStep(step.overlay, step.effect, i, layers.overlays, loaders);
   const nodes = step.text.map((t, j) => buildTextSlot(t, `${i}.${j}`)).filter(Boolean);
   layers.text.append(...nodes);
   return revealer(nodes);

@@ -22,6 +22,7 @@ import { beatVisual } from './transitions.js';
 import { createStepper } from './steps.js';
 import { initDebug } from './debug.js';
 import { createAudio } from './audio.js';
+import { createAutoScroll } from './autoscroll.js';
 import { setStyle } from './dom.js';
 
 const BACKDROP = 'art/background.jpg';
@@ -128,6 +129,7 @@ async function boot() {
   const timeline = buildTimeline(model.beats, views.map((v) => v.steps.length));
   const engine = createScrollEngine(document.getElementById('track'), timeline);
   engine.onFrame(createRenderer(model, views, timeline, sys));
+  createAutoScroll(engine);
 }
 
 boot().catch(showBootError);

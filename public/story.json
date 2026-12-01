@@ -190,6 +190,10 @@
       "image": "art/scene8.jpg",
       "steps": [
         {
+          "overlay": "art/scene8-bulb.png",
+          "effect": "shine"
+        },
+        {
           "overlay": "art/scene8-dia-gardyne.png"
         },
         {

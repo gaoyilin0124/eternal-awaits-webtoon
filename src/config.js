@@ -34,6 +34,9 @@ export const WALK_STEPS = 6;
 /** Walking sprites advance one frame every this fraction of the walk. */
 export const WALK_FRAME_EVERY = 0.035;
 
+/** Auto-scroll pace, viewport heights per second (one bubble step ≈ 2.4 s). */
+export const AUTO_SCROLL_VH_PER_S = 0.25;
+
 /** Lazy-load window around the current beat index. */
 export const LOAD_BEHIND = 1;
 export const LOAD_AHEAD = 2;
