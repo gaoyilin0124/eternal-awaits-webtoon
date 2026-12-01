@@ -111,3 +111,8 @@
 .credit-line { margin: 0 0 0.6em; overflow-wrap: anywhere; }
 
 .credit-line a { color: inherit; }
+
+/* Portrait: the full-canvas label is short when scaled to width; keep its lettering clear of the text */
+@media (max-aspect-ratio: 1 / 1) {
+  .label-frame { align-self: start; margin-top: 10vh; }
+}

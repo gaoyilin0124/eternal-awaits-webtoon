@@ -1,7 +1,4 @@
 {
-  "_notes": [
-    "DEMO data (prompt 2 step 2): demo roughs with crop; scene2 overlays + scene7 sprite are intentionally missing (dev outlines); scene12 = flashback test."
-  ],
   "title": {
     "image": "art/title.png",
     "position": {
@@ -15,15 +12,19 @@
     {
       "type": "cover",
       "id": "cover",
-      "image": "art/cover.jpg",
-      "section": "heaven"
+      "section": "heaven",
+      "image": "art/cover.jpg"
     },
     {
       "type": "narration",
       "id": "n-intro",
       "section": "heaven",
+      "label": {
+        "image": "art/cat-heaven.png"
+      },
       "lines": [
-        ""
+        "A vast field of clouds stretches beneath a pale, endless sky.",
+        "A massive GOLDEN GATE stands closed."
       ]
     },
     {
@@ -31,46 +32,26 @@
       "id": "scene1",
       "section": "heaven",
       "image": "art/scene1.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene1-dia-cheerio.png"
+        },
+        {
+          "sfx": "page"
+        }
+      ]
     },
     {
       "type": "scene",
       "id": "scene2",
       "section": "heaven",
       "image": "art/scene2.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
       "steps": [
         {
-          "overlay": "art/scene2-bubble-01.png"
+          "overlay": "art/scene2-dia-gardyne.png"
         },
         {
-          "overlay": "art/scene2-bubble-02.png",
-          "sfx": "page"
-        },
-        {
-          "text": [
-            {
-              "type": "bubble",
-              "x": 28,
-              "y": 4,
-              "w": 24,
-              "tail": "bl",
-              "content": ""
-            }
-          ]
+          "overlay": "art/scene2-dia-cheerio.png"
         }
       ]
     },
@@ -79,202 +60,295 @@
       "id": "scene3",
       "section": "heaven",
       "image": "art/scene3.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene3-dia.png"
+        }
+      ]
     },
     {
       "type": "scene",
       "id": "scene4",
       "section": "heaven",
       "image": "art/scene4.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene4-dia.png"
+        },
+        {
+          "overlay": "art/scene4-dia-gardyne.png"
+        }
+      ]
+    },
+    {
+      "type": "narration",
+      "id": "n-page",
+      "section": "heaven",
+      "lines": [
+        "GARDYNE turns a page. CHEERIO paces impatiently."
+      ],
+      "sfx": "page"
     },
     {
       "type": "scene",
       "id": "scene5",
       "section": "heaven",
       "image": "art/scene5.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene5-dia-cheerio.png"
+        },
+        {
+          "overlay": "art/scene5-dia-gardyne.png"
+        }
+      ]
     },
     {
       "type": "scene",
       "id": "scene6",
       "section": "heaven",
       "image": "art/scene6.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene6-dia-cheerio.png"
+        },
+        {
+          "overlay": "art/scene6-dia-gardyne.png"
+        }
+      ]
+    },
+    {
+      "type": "narration",
+      "id": "n-search",
+      "section": "heaven",
+      "lines": [
+        "SIR GARDYNE sighs and searches the book again."
+      ],
+      "sfx": "page"
     },
     {
       "type": "scene",
       "id": "scene7",
       "section": "heaven",
-      "image": "art/scene7.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": [],
+      "image": "art/scene7-no-cheerio.jpg",
       "sprite": {
-        "sheet": "art/scene7-walk.png",
+        "sheet": "art/scene7-cheerio-walk.png",
         "frames": 3,
-        "layout": "row",
-        "box": {
-          "x": 10,
-          "y": 55,
-          "w": 18
-        },
-        "path": [
+        "layout": "auto",
+        "inPlace": true,
+        "cells": [
           {
-            "x": 10,
-            "y": 55
+            "x": 130,
+            "y": 385,
+            "w": 489,
+            "h": 329
           },
           {
-            "x": 60,
-            "y": 55
+            "x": 683,
+            "y": 404,
+            "w": 566,
+            "h": 322
+          },
+          {
+            "x": 1279,
+            "y": 385,
+            "w": 478,
+            "h": 337
           }
         ],
+        "finalImage": "art/scene7.jpg",
         "drive": "scroll"
-      }
+      },
+      "steps": []
     },
     {
       "type": "scene",
       "id": "scene8",
       "section": "heaven",
       "image": "art/scene8.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene8-dia-gardyne.png"
+        },
+        {
+          "overlay": "art/scene8-dia-cheerio.png"
+        }
+      ]
+    },
+    {
+      "type": "narration",
+      "id": "n-reads",
+      "section": "heaven",
+      "lines": [
+        "Gardyne reads from the book, slowly and matter-of-factly."
+      ]
     },
     {
       "type": "scene",
       "id": "scene9",
       "section": "heaven",
       "image": "art/scene9.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene9-dia-gardyne.png"
+        },
+        {
+          "overlay": "art/scene9-dia-cheerio.png"
+        }
+      ]
     },
     {
-      "type": "scene",
+      "type": "narration",
       "id": "scene10",
-      "section": "earth",
-      "image": "art/scene10.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "section": "heaven",
+      "image": "art/scene10.png"
+    },
+    {
+      "type": "narration",
+      "id": "n-ears",
+      "section": "heaven",
+      "lines": [
+        "Cheerio's ears lower. He looks away, unsure what to say."
+      ]
     },
     {
       "type": "scene",
       "id": "scene11",
-      "section": "earth",
-      "image": "art/scene11.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "section": "heaven",
+      "image": "art/scene11-cheerio.png",
+      "steps": [
+        {
+          "overlay": "art/scene11-dia-cheerio.png"
+        }
+      ]
     },
     {
-      "type": "scene",
+      "type": "narration",
       "id": "scene12",
-      "section": "flashback",
-      "image": "art/scene12.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "section": "heaven",
+      "image": "art/scene12.png"
+    },
+    {
+      "type": "narration",
+      "id": "scene12-2",
+      "section": "heaven",
+      "image": "art/scene12-2.png"
     },
     {
       "type": "scene",
       "id": "scene13",
-      "section": "heaven",
+      "section": "flashback",
       "image": "art/scene13.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
       "steps": []
     },
     {
       "type": "scene",
       "id": "scene14",
-      "section": "heaven",
+      "section": "flashback",
       "image": "art/scene14.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
-      "steps": []
+      "steps": [
+        {
+          "overlay": "art/scene14-dia-carol-1.png"
+        },
+        {
+          "overlay": "art/scene14-dia-carol.png"
+        }
+      ]
+    },
+    {
+      "type": "narration",
+      "id": "n-memories",
+      "section": "heaven",
+      "lines": [
+        "CHEERIO looks down at his paws as memories return: Carol waking him up, carrying him around and comforting him after difficult days."
+      ]
     },
     {
       "type": "scene",
       "id": "scene15",
-      "section": "earth",
+      "section": "heaven",
       "image": "art/scene15.jpg",
-      "edge": "feather",
-      "crop": {
-        "top": 10.2,
-        "right": 0.3,
-        "bottom": 10.3,
-        "left": 4.0
-      },
+      "steps": [
+        {
+          "overlay": "art/scene15-dia-cheerio.png"
+        },
+        {
+          "overlay": "art/scene15-dia-gardyne.png"
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene16",
+      "section": "heaven",
+      "image": "art/scene16.jpg",
+      "steps": [
+        {
+          "overlay": "art/scene16-dia-cheerio.png"
+        },
+        {
+          "sfx": "door"
+        },
+        {
+          "overlay": "art/scene16-dia-gardyne.png"
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene17",
+      "section": "heaven",
+      "image": "art/scene17.jpg",
+      "steps": [
+        {
+          "overlay": "art/scene17-dia-gardyne.png"
+        },
+        {
+          "overlay": "art/scene17-dia-cheerio.png"
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene18",
+      "section": "heaven",
+      "image": "art/scene18.jpg",
+      "steps": [
+        {
+          "overlay": "art/scene18-dia-gardyne.png"
+        },
+        {
+          "overlay": "art/scene18-dia-cheerio.png"
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene19",
+      "section": "heaven",
+      "image": "art/scene19.jpg",
+      "steps": [
+        {
+          "overlay": "art/scene19-dia-gardyne.png"
+        },
+        {
+          "overlay": "art/scene19-dia-cheerio.png"
+        }
+      ]
+    },
+    {
+      "type": "narration",
+      "id": "n-portal",
+      "section": "heaven",
+      "lines": [
+        "SIR GARDYNE opens up a portal. CHEERIO gives him a grateful nod and steps inside."
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene20",
+      "section": "earth",
+      "image": "art/scene20.jpg",
       "steps": []
     },
     {
@@ -297,7 +371,10 @@
       "page": "audio/page-flip.wav"
     },
     "credits": [
-      ""
+      "\"Autumn Scene\" by Keys of Moon (https://www.youtube.com/c/keysofmoonmusic), licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Music promoted by BreakingCopyright: https://youtu.be/Lv-yOvwQ1_k",
+      "\"Jul\" by Scott Buckley (https://youtube.com/user/musicbyscottb), licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Music promoted by BreakingCopyright: https://youtu.be/pHJfHK4jb6E",
+      "\"Page Flip\" by qubodup (https://freesound.org/people/qubodup/sounds/454707/), CC0 1.0.",
+      "\"Door Opening Sound Effect\" by YouTube channel \"sound effects\" (https://www.youtube.com/@soundeffects4948): https://www.youtube.com/watch?v=jwld89z9d90"
     ]
   }
 }

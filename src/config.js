@@ -38,8 +38,8 @@ export const WALK_FRAME_EVERY = 0.04;
 export const LOAD_BEHIND = 1;
 export const LOAD_AHEAD = 2;
 
-/** Aspect used before an image has loaded (final art canvas 2732×2048). */
-export const DEFAULT_AR = 2732 / 2048;
+/** Aspect used before an image has loaded (final scene canvas 1921×1090). */
+export const DEFAULT_AR = 1921 / 1090;
 
 /** Resolve a story.json path (relative to public/) under the Vite base. */
 export function assetUrl(path) {
