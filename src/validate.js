@@ -133,8 +133,9 @@ export function checkBeat(raw, owner, errors) {
 function checkSfx(sfx, c) {
   if (!isObj(sfx)) return c.fail('audio.sfx', 'must be an object');
   return Object.entries(sfx).every(([name, v]) => isStr(v)
-    || (isObj(v) && isStr(v.src) && isNum(v.maxMs) && v.maxMs > 0)
-    || c.fail(`audio.sfx.${name}`, 'must be a path or {src, maxMs}'));
+    || (isObj(v) && isStr(v.src) && isNum(v.maxMs) && v.maxMs > 0
+      && (v.volume === undefined || (isNum(v.volume) && v.volume <= 1)))
+    || c.fail(`audio.sfx.${name}`, 'must be a path or {src, maxMs, volume?} (volume 0–1)'));
 }
 
 /** Validate top-level shape; returns true when the story can be built. */

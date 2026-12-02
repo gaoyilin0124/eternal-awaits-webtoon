@@ -18,7 +18,7 @@ const LEAVE_FADE_MS = 400;
 /** Clipped SFX ({src, maxMs}) fade out over this long before their cut point. */
 const CLIP_FADE_MS = 1500;
 
-/** SFX entries are a path, or {src, maxMs} to play only the start of a long file. */
+/** SFX entries are a path, or {src, maxMs, volume?} (volume 0–1, default SFX_VOLUME) to play only the start of a long file. */
 const sfxSrc = (entry) => (typeof entry === 'string' ? entry : entry.src);
 
 function readEnabled() {
@@ -59,15 +59,15 @@ function bedWeights(beds, sections) {
 }
 
 /** Play only the first maxMs of a long file, fading out at the end; restarts cleanly on replay. */
-function playClip(howl, maxMs) {
+function playClip(howl, maxMs, volume = SFX_VOLUME) {
   howl.stop();
-  howl.volume(SFX_VOLUME);
+  howl.volume(volume);
   const id = howl.play();
   const fadeAt = Math.max(0, maxMs - CLIP_FADE_MS);
   howl.once('play', () => {
     window.setTimeout(() => {
       if (!howl.playing(id)) return;
-      howl.fade(SFX_VOLUME, 0, CLIP_FADE_MS, id);
+      howl.fade(volume, 0, CLIP_FADE_MS, id);
       howl.once('fade', () => howl.stop(id), id);
     }, fadeAt);
   }, id);
@@ -178,7 +178,7 @@ export function createAudio(audio) {
         howl.play();
         return;
       }
-      clips = [...clips.filter((c) => c.howl !== howl), { howl, id: playClip(howl, entry.maxMs), owner }];
+      clips = [...clips.filter((c) => c.howl !== howl), { howl, id: playClip(howl, entry.maxMs, entry.volume), owner }];
     },
   };
 }

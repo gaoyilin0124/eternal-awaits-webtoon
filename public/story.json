@@ -404,7 +404,8 @@
       "page": "audio/page-flip.wav",
       "purr": {
         "src": "audio/cat-purring.wav",
-        "maxMs": 7000
+        "maxMs": 7000,
+        "volume": 0.3
       }
     },
     "credits": [
