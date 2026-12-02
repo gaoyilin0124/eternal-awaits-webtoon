@@ -1,5 +1,5 @@
 // Scene + cover beat DOM: visible image box, crop, edge feather, flashback treatment,
-// bubble overlays (steps), text slots, sprite. Lazy: nothing loads until view.load().
+// bubble overlays (steps), sprite. Lazy: nothing loads until view.load().
 //
 // <section.beat>                 one full-viewport page (absolute inside the fixed stage)
 //   <div.beat-stage>             centers the frame
@@ -7,13 +7,12 @@
 //       <div.art>  img.canvas-img (+ final image)      feather mask
 //       <div.vignette>           flashback treatment (code-only)
 //       <div.overlays> img.canvas-img.overlay ...      team bubbles, same canvas as the scene
-//       sprite + text layers
+//       sprite layer
 
 import { SHOW_DEV, DEFAULT_AR } from './config.js';
 import { el, missingOutline } from './dom.js';
 import { exists, loadImage } from './assets.js';
 import { alphaBox } from './alpha.js';
-import { buildTextSlot } from './text-slots.js';
 import { createSprite } from './sprite.js';
 
 const MISSING_TOP = 6;
@@ -31,9 +30,9 @@ function cropVars(crop) {
   };
 }
 
-/** Section element + stage + frame shared by every image-based beat. */
-export function buildShell(beat, extraClass = '') {
-  const root = el('section', `beat beat--${beat.type} beat--${beat.section} ${extraClass}`.trim(), {
+/** Section element + stage + frame for a cover or scene beat. */
+function buildShell(beat) {
+  const root = el('section', `beat beat--${beat.type} beat--${beat.section}`, {
     'data-id': beat.id,
     'aria-label': beat.label,
   });
@@ -75,13 +74,6 @@ function overlayStep(path, effect, i, layer, loaders) {
   return revealer([img]);
 }
 
-function bubbleStep(step, i, layers, loaders) {
-  if (step.overlay) return overlayStep(step.overlay, step.effect, i, layers.overlays, loaders);
-  const nodes = step.text.map((t, j) => buildTextSlot(t, `${i}.${j}`)).filter(Boolean);
-  layers.text.append(...nodes);
-  return revealer(nodes);
-}
-
 function buildArt(beat, frame) {
   const art = el('div', 'art');
   const img = el('img', 'canvas-img art-img', { alt: beat.label, decoding: 'async', draggable: 'false' });
@@ -105,24 +97,23 @@ function loadBase(beat, frame, img) {
 
 /**
  * Build a cover or scene beat view.
- * @returns {{beat, root, frame, steps: ((shown:boolean)=>void)[], load: () => Promise<void>, update?: Function}}
+ * @returns {{beat, root, frame, steps: ((shown:boolean)=>void)[], sprite: object|null, load: () => Promise<void>}}
  */
 export function buildSceneView(beat) {
   const { root, frame } = buildShell(beat);
   const { art, img } = buildArt(beat, frame);
-  const layers = { overlays: el('div', 'overlays'), text: el('div', 'text-layer') };
+  const overlays = el('div', 'overlays');
   const loaders = [loadBase(beat, frame, img)];
-  const sprite = beat.sprite ? createSprite(beat.sprite, { frame, art, baseImg: img }) : null;
-  frame.append(layers.overlays);
+  const sprite = beat.sprite ? createSprite(beat.sprite, art) : null;
+  frame.append(overlays);
   if (sprite) {
     frame.append(sprite.layer);
     loaders.push(sprite.load);
   }
-  frame.append(layers.text);
 
   let bubbleNo = 0;
   const steps = beat.steps.map((step) => {
-    if (step.kind === 'bubble') return bubbleStep(step, bubbleNo++, layers, loaders);
+    if (step.kind === 'bubble') return overlayStep(step.overlay, step.effect, bubbleNo++, overlays, loaders);
     if (sprite && ['final', 'walk'].includes(step.kind)) return sprite.stepFn(step);
     return () => {};
   });

@@ -3,10 +3,9 @@
 const params = new URLSearchParams(window.location.search);
 const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-export const IS_DEV = import.meta.env.DEV;
 export const IS_DEBUG = params.has('debug');
 /** Dev outlines are visible in dev mode or with ?debug. */
-export const SHOW_DEV = IS_DEV || IS_DEBUG;
+export const SHOW_DEV = import.meta.env.DEV || IS_DEBUG;
 export const REDUCED_MOTION = reducedQuery.matches;
 
 /**

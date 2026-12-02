@@ -3,15 +3,10 @@
 const TYPES = ['cover', 'narration', 'scene', 'end'];
 const SECTIONS = ['heaven', 'earth', 'flashback'];
 const EDGES = ['feather', 'hard'];
-const TEXT_TYPES = ['bubble', 'caption'];
-const TAILS = ['bl', 'br', 'tl', 'tr'];
-const LAYOUTS = ['row', 'column', 'auto'];
-const DRIVES = ['scroll', 'loop'];
+const LAYOUTS = ['auto'];
 const SIDES = ['right', 'left'];
 const TREATMENTS = ['default', 'none'];
 const EFFECTS = ['pop', 'shine'];
-const REMOVED_KEYS = ['bg', 'cat', 'spot', 'frames', 'text', 'audio'];
-const REMOVED_TOP = ['scenes', 'cover'];
 
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const isStr = (v) => typeof v === 'string' && v.length > 0;
@@ -19,7 +14,7 @@ const isPct = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 /** Collects validation problems for one owner (beat id / "title" / ...). */
-export function checker(owner, errors) {
+function checker(owner, errors) {
   const fail = (field, msg) => {
     errors.push(`[story.json] ${owner}: "${field}" ${msg}`);
     return false;
@@ -36,7 +31,7 @@ export function checker(owner, errors) {
   };
 }
 
-export function checkBox(box, field, c, needH = false) {
+function checkBox(box, field, c, needH = false) {
   if (!isObj(box)) return c.fail(field, 'must be an object {x,y,w}');
   return [c.pct(box.x, `${field}.x`), c.pct(box.y, `${field}.y`), c.pct(box.w, `${field}.w`),
     c.pct(box.h, `${field}.h`, !needH)].every(Boolean);
@@ -52,32 +47,14 @@ function checkCrop(crop, c) {
   return (h < 100 && v < 100) || c.fail('crop', 'insets leave no visible area');
 }
 
-function checkText(text, f, c) {
-  if (!Array.isArray(text)) return c.fail(f, 'must be an array');
-  return text.map((slot, i) => {
-    const g = `${f}[${i}]`;
-    if (!isObj(slot)) return c.fail(g, 'must be an object');
-    return [
-      c.oneOf(slot.type, TEXT_TYPES, `${g}.type`),
-      c.pct(slot.x, `${g}.x`), c.pct(slot.y, `${g}.y`), c.pct(slot.w, `${g}.w`),
-      c.oneOf(slot.tail, TAILS, `${g}.tail`, true),
-      typeof slot.content === 'string' || c.fail(`${g}.content`, 'must be a string'),
-    ].every(Boolean);
-  }).every(Boolean);
-}
-
 function checkStep(step, i, c) {
   const f = `steps[${i}]`;
   if (!isObj(step)) return c.fail(f, 'must be an object');
-  if (step.overlay === undefined && step.text === undefined && step.sfx === undefined) {
-    return c.fail(f, 'needs one of overlay | text | sfx');
-  }
-  if (step.overlay !== undefined && step.text !== undefined) return c.fail(f, 'holds overlay and text; split into two steps');
+  if (step.overlay === undefined && step.sfx === undefined) return c.fail(f, 'needs overlay, sfx, or both');
   return [
     c.str(step.overlay, `${f}.overlay`, true),
     c.oneOf(step.effect, EFFECTS, `${f}.effect`, true),
     step.effect === undefined || step.overlay !== undefined || c.fail(`${f}.effect`, 'needs an overlay'),
-    step.text === undefined || checkText(step.text, `${f}.text`, c),
     c.str(step.sfx, `${f}.sfx`, true),
   ].every(Boolean);
 }
@@ -92,19 +69,14 @@ function checkCells(cells, c) {
 function checkSprite(s, c) {
   if (s === undefined) return true;
   if (!isObj(s)) return c.fail('sprite', 'must be an object');
-  const cutout = s.layout === 'auto';
   return [
     c.str(s.sheet, 'sprite.sheet'),
     (Number.isInteger(s.frames) && s.frames >= 1) || c.fail('sprite.frames', 'must be an integer ≥ 1'),
     c.oneOf(s.layout, LAYOUTS, 'sprite.layout', true),
     checkCells(s.cells, c),
     c.str(s.finalImage, 'sprite.finalImage', true),
-    c.oneOf(s.drive, DRIVES, 'sprite.drive', true),
-    s.fps === undefined || (isNum(s.fps) && s.fps > 0) || c.fail('sprite.fps', 'must be a number > 0'),
-    cutout || checkBox(s.box, 'sprite.box', c),
-    !cutout || (Array.isArray(s.facing) && s.facing.length === s.frames && s.facing.every((f) => SIDES.includes(f)))
-      || c.fail('sprite.facing', 'layout "auto" needs one "left"|"right" per frame (which way each pose faces)'),
-    !('inPlace' in s) || c.fail('sprite.inPlace', 'was replaced by the cutout walk (layout "auto" + path + facing); delete it'),
+    (Array.isArray(s.facing) && s.facing.length === s.frames && s.facing.every((f) => SIDES.includes(f)))
+      || c.fail('sprite.facing', 'needs one "left"|"right" per frame (which way each pose faces)'),
     (Array.isArray(s.path) && s.path.length >= 1
       && s.path.every((pt, i) => isObj(pt) && c.pct(pt.x, `sprite.path[${i}].x`) && c.pct(pt.y, `sprite.path[${i}].y`)))
       || c.fail('sprite.path', 'must be an array of {x,y} points'),
@@ -152,9 +124,6 @@ const BY_TYPE = { cover: (raw, c) => c.str(raw.image, 'image'), scene: checkScen
 export function checkBeat(raw, owner, errors) {
   const c = checker(owner, errors);
   if (!isObj(raw)) return c.fail(owner, 'must be an object');
-  const removed = REMOVED_KEYS.filter((k) => k in raw);
-  removed.forEach((k) => c.fail(k, 'was removed in the scope change (no cat jump / beat model); delete it'));
-  if (removed.length) return false;
   if (!c.str(raw.id, 'id') || !c.oneOf(raw.type, TYPES, 'type') || !c.oneOf(raw.section, SECTIONS, 'section')) return false;
   if (!c.oneOf(raw.backdrop, SECTIONS, 'backdrop', true) || !c.str(raw.enterSfx, 'enterSfx', true)) return false;
   return BY_TYPE[raw.type](raw, c);
@@ -172,7 +141,6 @@ function checkSfx(sfx, c) {
 export function checkTop(story, errors) {
   const c = checker('story', errors);
   if (!isObj(story)) return c.fail('root', 'must be an object');
-  REMOVED_TOP.forEach((k) => (k in story) && c.fail(k, 'top-level key was removed in the beat model; use "beats"'));
   const t = checker('title', errors);
   const okTitle = isObj(story.title)
     ? [t.str(story.title.image, 'image'), checkBox(story.title.position, 'position', t),
@@ -183,5 +151,5 @@ export function checkTop(story, errors) {
   const okAudio = a === undefined || (isObj(a)
     && (a.credits === undefined || c.strList(a.credits, 'audio.credits'))
     && (a.sfx === undefined || checkSfx(a.sfx, c))) || c.fail('audio', 'must be an object');
-  return okTitle && okBeats && okAudio && !REMOVED_TOP.some((k) => k in story);
+  return okTitle && okBeats && okAudio;
 }

@@ -6,7 +6,6 @@
 
 import './styles/base.css';
 import './styles/scenes.css';
-import './styles/text.css';
 import './styles/narration.css';
 import './styles/sprite.css';
 import './styles/end-credits.css';
@@ -40,7 +39,7 @@ function showBootError(err) {
 function buildViews(model) {
   const stage = document.getElementById('stage');
   const build = {
-    narration: (beat) => buildNarrationView(beat),
+    narration: buildNarrationView,
     end: (beat) => buildEndView(beat, model.audio.credits),
   };
   const views = model.beats.map((beat) => (build[beat.type] ?? buildSceneView)(beat));
@@ -73,9 +72,8 @@ function createRenderer(model, views, timeline, sys) {
   let lastK = -1;
   /** Beat mostly on screen; enter SFX fire when it advances by one (scrolling forward). */
   let lastNear = -1;
-  const hasLoop = views.some((v) => v.beat.sprite?.drive === 'loop');
-  return (pos, timeS) => {
-    if (pos === lastPos && !hasLoop) return;
+  return (pos) => {
+    if (pos === lastPos) return;
     lastPos = pos;
     const loc = locate(timeline, pos);
     views.forEach((view, i) => {
@@ -86,7 +84,7 @@ function createRenderer(model, views, timeline, sys) {
     });
     [loc.k, loc.k + 1].filter((i) => views[i]?.sprite).forEach((i) => {
       const t = i === loc.k ? walkProgress(loc.local, WALK_STEPS) : 0;
-      views[i].sprite.update(t, timeS);
+      views[i].sprite.update(t);
     });
     [loc.k, loc.k + 1].filter((i) => views[i]?.roll).forEach((i) => {
       views[i].roll(i === loc.k ? Math.min(1, loc.local / timeline.segs[i].hold) : 0);

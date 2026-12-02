@@ -1,11 +1,9 @@
-// Sprite-sheet animation (spec §6). The sheet file is never cut or edited:
-//   cutout walk (layout auto): the sheet is a scene-size canvas with separate poses drawn on it.
-//     Each pose = the whole sheet clipped (clip-path) to its cell, moved so the cell's feet
-//     (bottom-centre) follow `path`, mirrored (scaleX -1) when the pose faces away from the
-//     walk direction. Frames cycle with scroll; a small bob marks each step.
-//   path walk (row/column): one box showing a cell via background-position, moved along `path`.
+// Cutout walk sprite (spec §6). The sheet file is never cut or edited: it is a scene-size
+// canvas with separate poses drawn on it. Each pose = the whole sheet clipped (clip-path) to
+// its cell, moved so the cell's feet (bottom-centre) follow `path`, mirrored (scaleX -1) when
+// the pose faces away from the walk direction. Frames cycle with scroll; a small bob marks each step.
 
-import { SHOW_DEV, WALK_FRAME_EVERY, assetUrl } from './config.js';
+import { SHOW_DEV, WALK_FRAME_EVERY } from './config.js';
 import { el, missingOutline, setStyle } from './dom.js';
 import { exists, loadImage, warnMissing } from './assets.js';
 import { splitCells } from './alpha.js';
@@ -15,7 +13,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const STEP_BOB = 0.6;
 
 /** Point + horizontal direction (1 right, -1 left) at fraction t along a polyline of {x,y} (% coords). */
-export function pathAt(path, t) {
+function pathAt(path, t) {
   if (path.length === 1) return { ...path[0], dir: 1 };
   const segs = path.slice(1).map((b, i) => ({ a: path[i], b, len: Math.hypot(b.x - path[i].x, b.y - path[i].y) }));
   const total = segs.reduce((sum, g) => sum + g.len, 0) || 1;
@@ -46,7 +44,7 @@ function resolveCells(sprite, img) {
   if (sprite.cells?.length === sprite.frames) return sprite.cells;
   const found = splitCells(img, sprite.frames);
   if (!found) {
-    console.error(`[sprite] ${sprite.sheet}: fewer than ${sprite.frames} separated poses; using equal columns. Tell Nick.`);
+    console.error(`[sprite] ${sprite.sheet}: fewer than ${sprite.frames} separated poses; using equal columns.`);
     return equalCells(img, sprite.frames);
   }
   if (SHOW_DEV) console.info(`[sprite] computed cells for ${sprite.sheet} (paste into story.json):`, JSON.stringify(found));
@@ -60,7 +58,11 @@ function cycleFor(facing, dir) {
   return [...order.filter((o) => !o.flip), ...order.filter((o) => o.flip)];
 }
 
-function createCutout(sprite, { art }) {
+/**
+ * @param {object} sprite normalized sprite
+ * @param {HTMLElement} art scene art layer (receives the optional final image)
+ */
+export function createSprite(sprite, art) {
   const layer = el('div', 'sprite-layer');
   const poses = Array.from({ length: sprite.frames }, () => el('img', 'canvas-img sprite-pose', { alt: '', draggable: 'false' }));
   const finalImg = sprite.finalImage ? el('img', 'canvas-img art-final', { alt: '', draggable: 'false' }) : null;
@@ -129,63 +131,4 @@ function createCutout(sprite, { art }) {
       draw(1);
     },
   };
-}
-
-function createWalker(sprite, { frame }) {
-  const layer = el('div', 'sprite-layer');
-  const walker = el('div', 'sprite-walker');
-  walker.style.width = `${sprite.box.w}%`;
-  layer.append(walker);
-  const size = { w: 0, h: 0 };
-  new ResizeObserver(([e]) => {
-    size.w = e.contentRect.width;
-    size.h = e.contentRect.height;
-  }).observe(frame);
-
-  async function load() {
-    const probe = new Image();
-    if (await loadImage(probe, sprite.sheet)) {
-      const row = sprite.layout !== 'column';
-      const cw = row ? probe.naturalWidth / sprite.frames : probe.naturalWidth;
-      const ch = row ? probe.naturalHeight : probe.naturalHeight / sprite.frames;
-      walker.style.aspectRatio = `${cw} / ${ch}`;
-      walker.style.backgroundImage = `url("${assetUrl(sprite.sheet)}")`;
-      walker.style.backgroundSize = row ? `${sprite.frames * 100}% 100%` : `100% ${sprite.frames * 100}%`;
-    } else if (SHOW_DEV) {
-      walker.classList.add('is-missing');
-      walker.append(missingOutline(`${sprite.sheet} (sprite)`, 'sprite-missing'));
-    } else {
-      walker.hidden = true;
-    }
-  }
-
-  function draw(t, frameNo) {
-    const pt = pathAt(sprite.path, t);
-    setStyle(walker, 'transform', `translate(${((pt.x / 100) * size.w).toFixed(1)}px, ${((pt.y / 100) * size.h).toFixed(1)}px)`);
-    const pos = sprite.frames > 1 ? `${(frameNo / (sprite.frames - 1)) * 100}%` : '0%';
-    setStyle(walker, 'background-position', sprite.layout === 'column' ? `0% ${pos}` : `${pos} 0%`);
-  }
-
-  return {
-    layer,
-    load,
-    stepFn: () => () => {},
-    /** t = walk progress 0..1 (scroll), timeS = clock for drive "loop". */
-    update(t, timeS) {
-      const n = sprite.frames;
-      const f = sprite.drive === 'loop' ? Math.floor(timeS * sprite.fps) % n : Math.floor(t / WALK_FRAME_EVERY) % n;
-      draw(t, f);
-    },
-    showEnd() {
-      draw(1, 0);
-    },
-  };
-}
-
-/**
- * @param {object} sprite normalized sprite
- * @param {{frame:HTMLElement, art:HTMLElement}} parts
- */
-export function createSprite(sprite, parts) {
-  return sprite.layout === 'auto' ? createCutout(sprite, parts) : createWalker(sprite, parts);
 }

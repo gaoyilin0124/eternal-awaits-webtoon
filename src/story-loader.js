@@ -1,7 +1,7 @@
 // Fetch + validate story.json and derive a frozen, normalized beat model.
 // The raw story object is never mutated; everything returned is a new frozen object.
 //
-// Normalized step = { kind, overlay|null, text[], sfx[] , pose? }
+// Normalized step = { kind, overlay|null, sfx[] }
 //   scene      kinds: walk (sprite walk length), final (sprite final image), bubble, sfx
 //   narration  kinds: label, line, image, side
 //   end        no steps: the credits roll is driven by scroll position
@@ -19,21 +19,17 @@ function deepFreeze(value) {
   return value;
 }
 
-const step = (kind, extra = {}) => ({ kind, overlay: null, text: [], sfx: [], ...extra });
+const step = (kind, extra = {}) => ({ kind, overlay: null, sfx: [], ...extra });
 
 function normalizeSprite(s) {
   if (!s) return null;
   return {
     sheet: s.sheet,
     frames: s.frames,
-    layout: s.layout ?? 'row',
     cells: s.cells ? s.cells.map((r) => ({ ...r })) : null,
-    facing: [...(s.facing ?? [])],
+    facing: [...s.facing],
     finalImage: s.finalImage ?? null,
-    box: s.box ? { ...s.box } : null,
-    path: (s.path ?? []).map((pt) => ({ ...pt })),
-    drive: s.drive ?? 'scroll',
-    fps: s.fps ?? 8,
+    path: s.path.map((pt) => ({ ...pt })),
   };
 }
 
@@ -45,10 +41,9 @@ function spriteSteps(sprite) {
 }
 
 function sceneSteps(raw, sprite) {
-  const own = (raw.steps ?? []).map((s) => step(s.overlay || s.text ? 'bubble' : 'sfx', {
+  const own = (raw.steps ?? []).map((s) => step(s.overlay ? 'bubble' : 'sfx', {
     overlay: s.overlay ?? null,
     effect: s.effect ?? 'pop',
-    text: (s.text ?? []).map((t) => ({ tail: 'bl', ...t })),
     sfx: s.sfx ? [s.sfx] : [],
   }));
   return [...spriteSteps(sprite), ...own];
@@ -65,8 +60,6 @@ function narrationSteps(raw) {
   return steps;
 }
 
-
-
 function labelFor(raw, sceneNo) {
   if (raw.type === 'cover') return 'Cover';
   const fromId = /^scene(\d+)$/.exec(raw.id);
@@ -75,14 +68,13 @@ function labelFor(raw, sceneNo) {
   return raw.image ? 'Text panel' : 'Narration';
 }
 
-function normalizeBeat(raw, index, sceneNo, hasCredits) {
+function normalizeBeat(raw, sceneNo, hasCredits) {
   const sprite = raw.type === 'scene' ? normalizeSprite(raw.sprite) : null;
   const isPng = isStr(raw.image) && /\.png$/i.test(raw.image);
   const steps = {
     cover: () => [], scene: () => sceneSteps(raw, sprite), narration: () => narrationSteps(raw), end: () => [],
   }[raw.type]();
   return {
-    index,
     type: raw.type,
     id: raw.id,
     label: labelFor(raw, sceneNo),
@@ -90,7 +82,6 @@ function normalizeBeat(raw, index, sceneNo, hasCredits) {
     backdrop: raw.backdrop ?? raw.section,
     enterSfx: raw.enterSfx ?? null,
     image: raw.image ?? null,
-    transparent: isPng,
     edge: isPng ? 'hard' : (raw.edge ?? 'feather'),
     treatment: isPng ? 'none' : (raw.treatment ?? 'default'),
     crop: { ...NO_CROP, ...(raw.crop ?? {}) },
@@ -143,7 +134,7 @@ export function buildModel(story) {
     }
     seen.add(owner);
     if (raw.type === 'scene') sceneNo += 1;
-    beats.push(normalizeBeat(raw, beats.length, sceneNo, audio.credits.length > 0));
+    beats.push(normalizeBeat(raw, sceneNo, audio.credits.length > 0));
   });
   if (beats.length < 2) throw new Error('[story.json] no valid beats after the cover');
   const title = { fadeMs: 1800, ...story.title, position: { ...story.title.position } };

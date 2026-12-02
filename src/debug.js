@@ -1,5 +1,5 @@
-// ?debug: coordinate picker (click = point, Shift+drag = box), text-slot + sprite box/path
-// outlines, and a HUD with the current beat id + step index.
+// ?debug: coordinate picker (click = point, Shift+drag = box), sprite path dots,
+// and a HUD with the current beat id + step index.
 // Coordinates are % of the frame (= visible, cropped image box), 1 decimal.
 
 import { el } from './dom.js';
@@ -16,37 +16,17 @@ function pctIn(frame, clientX, clientY) {
   };
 }
 
-function box(className, label, { x, y, w, h }) {
-  const node = el('div', `debug-box ${className}`);
-  node.style.left = `${x}%`;
-  node.style.top = `${y}%`;
-  node.style.width = `${w}%`;
-  if (h) node.style.height = `${h}%`;
-  else node.style.aspectRatio = '3 / 1';
-  node.dataset.label = label;
-  return node;
-}
-
-function spriteOutlines(sprite, layer) {
-  if (!sprite) return;
-  sprite.path.forEach((pt, i) => {
+function overlayFor(view) {
+  const { beat, frame } = view;
+  if (!frame || !beat.sprite) return;
+  const layer = el('div', 'debug-layer');
+  beat.sprite.path.forEach((pt, i) => {
     const dot = el('div', 'debug-dot');
     dot.style.left = `${pt.x}%`;
     dot.style.top = `${pt.y}%`;
     dot.dataset.label = `path ${i} (${pt.x}, ${pt.y})`;
     layer.append(dot);
   });
-  if (sprite.box) layer.append(box('debug-box--sprite', 'sprite box', { ...sprite.box, h: 0 }));
-}
-
-function overlayFor(view) {
-  const { beat, frame } = view;
-  if (!frame || beat.type !== 'scene') return;
-  const layer = el('div', 'debug-layer');
-  beat.steps.forEach((s, i) => s.text.forEach((t, j) => {
-    layer.append(box('debug-box--text', `step ${i + 1} ${t.type} ${j}`, { x: t.x, y: t.y, w: t.w, h: 0 }));
-  }));
-  spriteOutlines(beat.sprite, layer);
   frame.append(layer);
 }
 

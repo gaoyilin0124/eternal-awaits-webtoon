@@ -1,4 +1,4 @@
-/* Sprite: cutout poses (clip-path per cell, crisp frame switch) or a path walker (background-position frames). */
+/* Sprite: cutout poses (clip-path per cell, crisp frame switch). */
 
 .sprite-pose {
   opacity: 0;
@@ -7,25 +7,10 @@
 
 .sprite-pose.is-shown { opacity: 1; }
 
-.sprite-walker {
-  position: absolute;
-  left: 0;
-  top: 0;
-  aspect-ratio: 1;
-  background-repeat: no-repeat;
-  will-change: transform;
-}
-
-.sprite-walker.is-missing { display: flex; }
-
 .sprite-missing {
-  width: 100%;
+  position: absolute;
   min-height: 3em;
   font-size: 11px;
-}
-
-.sprite-layer > .sprite-missing {
-  position: absolute;
   left: 10%;
   bottom: 10%;
   width: 30%;

@@ -11,7 +11,7 @@ import { TIMING } from './config.js';
 const SNAP_EPSILON = 0.02;
 
 /** Pin length of one beat with n steps. */
-export function holdLength(type, n) {
+function holdLength(type, n) {
   if (type === 'cover') return TIMING.coverHold;
   if (type === 'end') return TIMING.endRoll;
   if (n === 0) return TIMING.base;

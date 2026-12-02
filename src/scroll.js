@@ -49,7 +49,7 @@ function trySnap(state, lenis, timeline) {
 /**
  * @param {HTMLElement} track tall spacer that makes the page scrollable
  * @param {{total:number}} timeline
- * @returns {{ pos: () => number, onFrame: Function, lenis: object|null, setAuto: (on:boolean) => void }}
+ * @returns {{ onFrame: (fn: (pos:number) => void) => void, lenis: object|null, setAuto: (on:boolean) => void }}
  */
 export function createScrollEngine(track, timeline) {
   const lenis = initLenis();
@@ -71,14 +71,12 @@ export function createScrollEngine(track, timeline) {
   });
 
   const listeners = [];
-  const pos = () => window.scrollY / state.vh;
-  gsap.ticker.add((timeS) => {
+  gsap.ticker.add(() => {
     trySnap(state, lenis, timeline);
-    const p = pos();
-    listeners.forEach((fn) => fn(p, timeS));
+    const pos = window.scrollY / state.vh;
+    listeners.forEach((fn) => fn(pos));
   });
   return {
-    pos,
     onFrame: (fn) => listeners.push(fn),
     lenis,
     /** Auto-scroll owns the page: no crossfade snapping while it runs. */

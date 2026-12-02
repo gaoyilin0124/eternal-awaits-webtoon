@@ -47,10 +47,3 @@ export function loadImage(img, path) {
     img.src = assetUrl(path);
   });
 }
-
-/** Preload an image without attaching it; resolves to the element or null. */
-export function preloadImage(path) {
-  const img = new Image();
-  img.decoding = 'async';
-  return loadImage(img, path).then((ok) => (ok ? img : null));
-}
