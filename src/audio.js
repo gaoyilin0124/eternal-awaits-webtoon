@@ -1,5 +1,5 @@
 // Optional audio (never breaks the site): Howler beds + SFX.
-//   - nothing plays before the first user gesture; muted by default (localStorage)
+//   - nothing plays before the first user gesture; on by default, choice kept in localStorage
 //   - beds loop; volume per bed follows the section weights, scrubbed by scroll
 //   - missing files: one console.warn at boot, then silent forever (never requested)
 
@@ -11,7 +11,7 @@ import { exists, reportMissing, warnMissing } from './assets.js';
 const STORAGE_KEY = 'eternal-awaits:sound';
 const VOLUME_EPSILON = 0.01;
 const SFX_VOLUME = 0.8;
-/** Background beds play at this fraction of full volume (Nick 2026-12-01: very quiet, under the SFX). */
+/** Background beds play at this fraction of full volume (kept well under the SFX). */
 const BED_VOLUME = 0.08;
 /** A clip whose beat is left fades out this fast. */
 const LEAVE_FADE_MS = 400;
@@ -23,7 +23,7 @@ const sfxSrc = (entry) => (typeof entry === 'string' ? entry : entry.src);
 
 function readEnabled() {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) !== 'off'; // default on (plays after the first tap/scroll key)
+    return window.localStorage.getItem(STORAGE_KEY) !== 'off';
   } catch {
     return true;
   }
@@ -102,6 +102,8 @@ export function createAudio(audio) {
   let beds = null;
   const sfx = new Map();
   const volumes = new Map();
+  /** Last section weights from the renderer; applied on unlock so beds start at the right level. */
+  let lastSections = null;
   /** Clips playing for a beat: { howl, id, owner } — stopped when that beat is left. */
   let clips = [];
 
@@ -121,6 +123,18 @@ export function createAudio(audio) {
       if (!enabled) howl.pause();
     });
     if (!enabled) clips.forEach((c) => c.howl.stop(c.id));
+    if (enabled && lastSections) setBedVolumes(lastSections);
+  }
+
+  function setBedVolumes(sections) {
+    const weights = bedWeights(audio.beds, sections);
+    beds.forEach((howl, name) => {
+      if (!howl) return;
+      const v = weights[name] ?? 0;
+      if (Math.abs((volumes.get(name) ?? -1) - v) < VOLUME_EPSILON) return;
+      volumes.set(name, v);
+      howl.volume(v * BED_VOLUME);
+    });
   }
 
   const paint = buildToggle((repaint) => {
@@ -143,15 +157,8 @@ export function createAudio(audio) {
   return {
     /** Per-frame bed volumes from the section weights (volumeIn × volumeOut across a crossfade). */
     render(sections) {
-      if (!beds || !enabled) return;
-      const weights = bedWeights(audio.beds, sections);
-      beds.forEach((howl, name) => {
-        if (!howl) return;
-        const v = weights[name] ?? 0;
-        if (Math.abs((volumes.get(name) ?? -1) - v) < VOLUME_EPSILON) return;
-        volumes.set(name, v);
-        howl.volume(v * BED_VOLUME);
-      });
+      lastSections = sections;
+      if (beds && enabled) setBedVolumes(sections);
     },
     /** Stop clips that belong to a beat other than the one on screen. */
     scope(beatIndex) {
