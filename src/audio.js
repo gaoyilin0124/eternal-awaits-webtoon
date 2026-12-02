@@ -11,8 +11,13 @@ import { exists, reportMissing, warnMissing } from './assets.js';
 const STORAGE_KEY = 'eternal-awaits:sound';
 const VOLUME_EPSILON = 0.01;
 const SFX_VOLUME = 0.8;
-/** Background beds play at this fraction of full volume (Nick 2026-12-01: half). */
-const BED_VOLUME = 0.5;
+/** Background beds play at this fraction of full volume (Nick 2026-12-01: half, then lower again). */
+const BED_VOLUME = 0.25;
+/** Clipped SFX ({src, maxMs}) fade out over this long before their cut point. */
+const CLIP_FADE_MS = 1500;
+
+/** SFX entries are a path, or {src, maxMs} to play only the start of a long file. */
+const sfxSrc = (entry) => (typeof entry === 'string' ? entry : entry.src);
 
 function readEnabled() {
   try {
@@ -51,6 +56,21 @@ function bedWeights(beds, sections) {
   return weights;
 }
 
+/** Play only the first maxMs of a long file, fading out at the end; restarts cleanly on replay. */
+function playClip(howl, maxMs) {
+  howl.stop();
+  howl.volume(SFX_VOLUME);
+  const id = howl.play();
+  const fadeAt = Math.max(0, maxMs - CLIP_FADE_MS);
+  howl.once('play', () => {
+    window.setTimeout(() => {
+      if (!howl.playing(id)) return;
+      howl.fade(SFX_VOLUME, 0, CLIP_FADE_MS, id);
+      howl.once('fade', () => howl.stop(id), id);
+    }, fadeAt);
+  }, id);
+}
+
 function buildToggle(onChange) {
   const btn = el('button', 'sound-toggle', { type: 'button' });
   const paint = (on) => {
@@ -63,10 +83,10 @@ function buildToggle(onChange) {
 }
 
 /**
- * @param {{beds: Record<string,string>, sfx: Record<string,string>}} audio
+ * @param {{beds: Record<string,string>, sfx: Record<string,string|{src:string,maxMs:number}>}} audio
  */
 export function createAudio(audio) {
-  reportMissing([...Object.values(audio.beds), ...Object.values(audio.sfx)], 'audio');
+  reportMissing([...Object.values(audio.beds), ...Object.values(audio.sfx).map(sfxSrc)], 'audio');
   let enabled = readEnabled();
   let unlocked = false;
   let beds = null;
@@ -76,6 +96,8 @@ export function createAudio(audio) {
   function ensureBeds() {
     if (beds) return;
     beds = new Map(Object.entries(audio.beds).map(([name, path]) => [name, makeHowl(path, true)]));
+    // Preload SFX with the beds so a long file is ready before its scene (no first-play delay).
+    Object.entries(audio.sfx).forEach(([name, entry]) => sfx.set(name, makeHowl(sfxSrc(entry), false)));
   }
 
   function applyPlayState() {
@@ -121,10 +143,16 @@ export function createAudio(audio) {
     /** Fire a named SFX (no-op when muted, locked or missing). */
     play(name) {
       if (!enabled || !unlocked) return;
-      const path = audio.sfx[name];
-      if (!path) return;
-      if (!sfx.has(name)) sfx.set(name, makeHowl(path, false));
-      sfx.get(name)?.play();
+      const entry = audio.sfx[name];
+      if (!entry) return;
+      if (!sfx.has(name)) sfx.set(name, makeHowl(sfxSrc(entry), false));
+      const howl = sfx.get(name);
+      if (!howl) return;
+      if (typeof entry === 'string') {
+        howl.play();
+        return;
+      }
+      playClip(howl, entry.maxMs);
     },
   };
 }

@@ -4,7 +4,7 @@
 // Normalized step = { kind, overlay|null, text[], sfx[] , pose? }
 //   scene      kinds: walk (sprite walk length), final (sprite final image), bubble, sfx
 //   narration  kinds: label, line, image, side
-//   end        kinds: line, credits
+//   end        no steps: the credits roll is driven by scroll position
 
 import { assetUrl, WALK_STEPS } from './config.js';
 import { checkBeat, checkTop, isObj, isStr } from './validate.js';
@@ -65,12 +65,7 @@ function narrationSteps(raw) {
   return steps;
 }
 
-function endSteps(raw, hasCredits) {
-  return [
-    ...(raw.lines ?? []).map((_, i) => step('line', { line: i })),
-    ...(raw.credits && hasCredits ? [step('credits')] : []),
-  ];
-}
+
 
 function labelFor(raw, sceneNo) {
   if (raw.type === 'cover') return 'Cover';
@@ -84,7 +79,7 @@ function normalizeBeat(raw, index, sceneNo, hasCredits) {
   const sprite = raw.type === 'scene' ? normalizeSprite(raw.sprite) : null;
   const isPng = isStr(raw.image) && /\.png$/i.test(raw.image);
   const steps = {
-    cover: () => [], scene: () => sceneSteps(raw, sprite), narration: () => narrationSteps(raw), end: () => endSteps(raw, hasCredits),
+    cover: () => [], scene: () => sceneSteps(raw, sprite), narration: () => narrationSteps(raw), end: () => [],
   }[raw.type]();
   return {
     index,
@@ -100,6 +95,9 @@ function normalizeBeat(raw, index, sceneNo, hasCredits) {
     labelImage: raw.label?.image ?? null,
     side: raw.side ? { image: raw.side.image, position: raw.side.position ?? 'right' } : null,
     lines: [...(raw.lines ?? [])],
+    names: [...(raw.names ?? [])],
+    creditsTitle: raw.creditsTitle ?? null,
+    showCredits: raw.type === 'end' && raw.credits === true && hasCredits,
     sprite,
     steps,
   };
@@ -108,7 +106,7 @@ function normalizeBeat(raw, index, sceneNo, hasCredits) {
 function normalizeAudio(audio) {
   return {
     beds: { ...(audio?.beds ?? {}) },
-    sfx: { ...(audio?.sfx ?? {}) },
+    sfx: Object.fromEntries(Object.entries(audio?.sfx ?? {}).map(([k, v]) => [k, isObj(v) ? { ...v } : v])),
     credits: [...(audio?.credits ?? [])].filter((line) => line !== ''),
   };
 }

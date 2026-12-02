@@ -140,6 +140,8 @@ function checkNarration(raw, c) {
 function checkEnd(raw, c) {
   return [
     raw.lines === undefined || c.strList(raw.lines, 'lines'),
+    raw.names === undefined || c.strList(raw.names, 'names'),
+    c.str(raw.creditsTitle, 'creditsTitle', true),
     raw.credits === undefined || typeof raw.credits === 'boolean' || c.fail('credits', 'must be true|false'),
   ].every(Boolean);
 }
@@ -157,6 +159,14 @@ export function checkBeat(raw, owner, errors) {
   return BY_TYPE[raw.type](raw, c);
 }
 
+/** audio.sfx: name → path, or {src, maxMs} to play only the start of a long file. */
+function checkSfx(sfx, c) {
+  if (!isObj(sfx)) return c.fail('audio.sfx', 'must be an object');
+  return Object.entries(sfx).every(([name, v]) => isStr(v)
+    || (isObj(v) && isStr(v.src) && isNum(v.maxMs) && v.maxMs > 0)
+    || c.fail(`audio.sfx.${name}`, 'must be a path or {src, maxMs}'));
+}
+
 /** Validate top-level shape; returns true when the story can be built. */
 export function checkTop(story, errors) {
   const c = checker('story', errors);
@@ -170,6 +180,7 @@ export function checkTop(story, errors) {
   const okBeats = Array.isArray(story.beats) || c.fail('beats', 'must be an array');
   const a = story.audio;
   const okAudio = a === undefined || (isObj(a)
-    && (a.credits === undefined || c.strList(a.credits, 'audio.credits'))) || c.fail('audio', 'must be an object');
+    && (a.credits === undefined || c.strList(a.credits, 'audio.credits'))
+    && (a.sfx === undefined || checkSfx(a.sfx, c))) || c.fail('audio', 'must be an object');
   return okTitle && okBeats && okAudio && !REMOVED_TOP.some((k) => k in story);
 }

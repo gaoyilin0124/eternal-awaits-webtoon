@@ -9,11 +9,13 @@ import './styles/scenes.css';
 import './styles/text.css';
 import './styles/narration.css';
 import './styles/sprite.css';
+import './styles/end-credits.css';
 import './styles/debug.css';
 import { loadStory } from './story-loader.js';
 import { IS_DEBUG, REDUCED_MOTION, LOAD_AHEAD, LOAD_BEHIND, WALK_STEPS } from './config.js';
 import { buildSceneView } from './scenes.js';
 import { buildNarrationView } from './narration.js';
+import { buildEndView } from './end-credits.js';
 import { buildTitle, fadeInTitle } from './cover.js';
 import { createBackgrounds, sectionWeights } from './backgrounds.js';
 import { createScrollEngine } from './scroll.js';
@@ -37,9 +39,11 @@ function showBootError(err) {
 
 function buildViews(model) {
   const stage = document.getElementById('stage');
-  const views = model.beats.map((beat) => (beat.type === 'narration' || beat.type === 'end'
-    ? buildNarrationView(beat, model.audio.credits)
-    : buildSceneView(beat)));
+  const build = {
+    narration: (beat) => buildNarrationView(beat),
+    end: (beat) => buildEndView(beat, model.audio.credits),
+  };
+  const views = model.beats.map((beat) => (build[beat.type] ?? buildSceneView)(beat));
   views.forEach((v) => stage.append(v.root));
   return views;
 }
@@ -81,6 +85,9 @@ function createRenderer(model, views, timeline, sys) {
     [loc.k, loc.k + 1].filter((i) => views[i]?.sprite).forEach((i) => {
       const t = i === loc.k ? walkProgress(loc.local, WALK_STEPS) : 0;
       views[i].sprite.update(t, timeS);
+    });
+    [loc.k, loc.k + 1].filter((i) => views[i]?.roll).forEach((i) => {
+      views[i].roll(i === loc.k ? Math.min(1, loc.local / timeline.segs[i].hold) : 0);
     });
     const weights = sectionWeights(model.beats, loc);
     sys.backgrounds.render(weights);

@@ -274,7 +274,8 @@
       "image": "art/scene14.jpg",
       "steps": [
         {
-          "overlay": "art/scene14-dia-carol-1.png"
+          "overlay": "art/scene14-dia-carol-1.png",
+          "sfx": "purr"
         },
         {
           "overlay": "art/scene14-dia-carol.png"
@@ -375,16 +376,26 @@
       "id": "scene20",
       "section": "earth",
       "image": "art/scene20.jpg",
-      "steps": []
+      "steps": [
+        {
+          "sfx": "purr"
+        }
+      ]
     },
     {
       "type": "end",
       "id": "end",
       "section": "earth",
       "lines": [
-        ""
+        "A huge thank you"
       ],
-      "credits": true
+      "credits": true,
+      "names": [
+        "Yilin Gao",
+        "Siyan Wang",
+        "Harry Singh"
+      ],
+      "creditsTitle": "References"
     }
   ],
   "audio": {
@@ -394,13 +405,18 @@
     },
     "sfx": {
       "door": "audio/door-creak.mp3",
-      "page": "audio/page-flip.wav"
+      "page": "audio/page-flip.wav",
+      "purr": {
+        "src": "audio/cat-purring.wav",
+        "maxMs": 7000
+      }
     },
     "credits": [
       "\"Autumn Scene\" by Keys of Moon (https://www.youtube.com/c/keysofmoonmusic), licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Music promoted by BreakingCopyright: https://youtu.be/Lv-yOvwQ1_k",
       "\"Jul\" by Scott Buckley (https://youtube.com/user/musicbyscottb), licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Music promoted by BreakingCopyright: https://youtu.be/pHJfHK4jb6E",
       "\"Page Flip\" by qubodup (https://freesound.org/people/qubodup/sounds/454707/), CC0 1.0.",
-      "\"Door Opening Sound Effect\" by YouTube channel \"sound effects\" (https://www.youtube.com/@soundeffects4948): https://www.youtube.com/watch?v=jwld89z9d90"
+      "\"Door Opening Sound Effect\" by YouTube channel \"sound effects\" (https://www.youtube.com/@soundeffects4948): https://www.youtube.com/watch?v=jwld89z9d90",
+      "\"cat's purring1.wav\" by ChExi (https://freesound.org/people/ChExi/sounds/646600/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
     ]
   }
 }

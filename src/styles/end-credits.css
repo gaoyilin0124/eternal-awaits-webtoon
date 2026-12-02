@@ -1,0 +1,57 @@
+/* End beat: film-style credits roll. Dark backdrop, centered Mansalva column, soft top/bottom edges. */
+
+.beat--end { background: rgb(12 12 16 / 0.94); }
+
+.roll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+
+.roll-content {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(36em, 88vw);
+  margin-left: calc(min(36em, 88vw) / -2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32vh;
+  gap: 32svh;
+  text-align: center;
+  font-family: var(--font-narration);
+  font-size: clamp(18px, 1.9vw, 28px);
+  line-height: 1.4;
+  color: #f3efe6;
+  will-change: transform;
+}
+
+.roll-block { display: flex; flex-direction: column; align-items: center; gap: 0.6em; width: 100%; }
+
+.roll-thanks,
+.roll-name,
+.roll-title { margin: 0; filter: url(#crayon); }
+
+.roll-thanks { font-size: 2.6em; line-height: 1.15; }
+
+.roll-block--names { gap: 1.1em; }
+.roll-name { font-size: 2em; }
+
+.roll-title { font-size: 1.9em; margin-bottom: 0.4em; }
+
+.roll-content .credit-line { margin: 0 0 0.9em; overflow-wrap: anywhere; }
+.roll-content .credit-line a { color: #9db8ff; }
+
+@media (max-width: 700px) {
+  .roll-thanks,
+  .roll-name,
+  .roll-title { filter: none; }
+}
+
+/* Reduced motion: no roll; the credits sit in normal flow */
+.is-reduced .beat--end { height: auto; min-height: 100vh; }
+.is-reduced .roll { position: relative; inset: auto; -webkit-mask-image: none; mask-image: none; padding: 20vh 0; }
+.is-reduced .roll-content { position: relative; left: auto; margin: 0 auto; transform: none !important; gap: 20vh; }

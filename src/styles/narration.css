@@ -8,14 +8,14 @@
 .narr {
   position: relative;
   z-index: 2;
-  width: min(32em, 88vw);
+  width: min(26em, 90vw);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.2em;
   text-align: center;
   font-family: var(--font-narration);
-  font-size: clamp(20px, 2.4vw, 34px);
+  font-size: clamp(26px, 3.2vw, 46px);
   line-height: 1.35;
   color: var(--narration-blue);
 }
@@ -97,20 +97,6 @@
 }
 
 .narr-missing { width: 60vw; min-height: 6em; }
-
-/* End credits */
-.credits {
-  font-family: var(--ui-font);
-  font-size: clamp(10px, 1.1vw, 13px);
-  line-height: 1.5;
-  color: var(--tuxedo-charcoal);
-  text-align: left;
-  max-width: 44em;
-}
-
-.credit-line { margin: 0 0 0.6em; overflow-wrap: anywhere; }
-
-.credit-line a { color: inherit; }
 
 /* Portrait: the full-canvas label is short when scaled to width; keep its lettering clear of the text */
 @media (max-aspect-ratio: 1 / 1) {

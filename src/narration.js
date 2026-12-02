@@ -1,8 +1,8 @@
-// Narration + end beats (spec §4, §8): centered text column over the section background.
+// Narration beats (spec §4): centered text column over the section background.
 //   label image (full-canvas team lettering) → own step, fades in first
 //   lines → one step each (fade + rise)
 //   text image (team-lettered transparent PNG) → one step; optional side image pops in next
-//   end: credits block from audio.credits (links clickable)
+//   (end beat: see end-credits.js; linkify is shared with it)
 
 import { SHOW_DEV, DEFAULT_AR } from './config.js';
 import { el, missingOutline } from './dom.js';
@@ -81,19 +81,11 @@ function buildMedia(beat, column, loaders) {
   return fns;
 }
 
-function buildCredits(credits, column) {
-  const box = el('div', 'credits rise', { 'aria-label': 'Audio credits' });
-  credits.forEach((line) => box.append(linkify(line)));
-  column.append(box);
-  return revealer([box]);
-}
-
 /**
- * Build a narration or end beat view.
+ * Build a narration beat view.
  * @param {object} beat normalized beat
- * @param {string[]} credits audio credit lines
  */
-export function buildNarrationView(beat, credits) {
+export function buildNarrationView(beat) {
   const root = el('section', `beat beat--${beat.type} beat--${beat.section}`, { 'data-id': beat.id, 'aria-label': beat.label });
   const stage = el('div', 'beat-stage');
   const column = el('div', 'narr');
@@ -110,11 +102,10 @@ export function buildNarrationView(beat, credits) {
   });
   column.append(lines);
   const media = beat.image ? buildMedia(beat, column, loaders) : null;
-  const creditsFn = beat.steps.some((s) => s.kind === 'credits') ? buildCredits(credits, column) : () => {};
   stage.append(column);
 
   const steps = beat.steps.map((s) => ({
-    label: labelFn, line: lineFns[s.line], image: media?.image, side: media?.side, credits: creditsFn,
+    label: labelFn, line: lineFns[s.line], image: media?.image, side: media?.side,
   }[s.kind] ?? (() => {})));
 
   let started = null;
