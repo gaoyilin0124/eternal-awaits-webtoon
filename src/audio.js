@@ -23,9 +23,9 @@ const sfxSrc = (entry) => (typeof entry === 'string' ? entry : entry.src);
 
 function readEnabled() {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'on';
+    return window.localStorage.getItem(STORAGE_KEY) !== 'off'; // default on (plays after the first tap/scroll key)
   } catch {
-    return false;
+    return true;
   }
 }
 

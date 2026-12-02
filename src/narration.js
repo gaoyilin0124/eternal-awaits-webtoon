@@ -65,7 +65,7 @@ function buildLabel(beat, stage, loaders) {
     loaders.push(() => loadImage(img, beat.labelImage).then((ok) => {
       if (!ok) return false;
       applyAspect(frame, img, beat.crop);
-      // Centre of the lettering: the label first shows enlarged in the middle, then settles to its corner.
+      // Centre of the lettering: the label shows enlarged in the middle, then fades when the first line appears.
       const b = alphaBox(img);
       if (b) {
         frame.style.setProperty('--cx', (b.x + b.w / 2).toFixed(2));
