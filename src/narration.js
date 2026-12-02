@@ -8,6 +8,7 @@ import { SHOW_DEV, DEFAULT_AR } from './config.js';
 import { el, missingOutline } from './dom.js';
 import { exists, loadImage } from './assets.js';
 import { applyAspect, revealer } from './scenes.js';
+import { alphaBox } from './alpha.js';
 
 const URL_RE = /https?:\/\/[^\s()]+/g;
 const TRAILING = /[.,;:]+$/;
@@ -61,10 +62,21 @@ function buildLabel(beat, stage, loaders) {
   } else {
     const img = el('img', 'canvas-img label-img fade', { alt: 'Location label', decoding: 'async', draggable: 'false' });
     frame.append(img);
-    loaders.push(() => loadImage(img, beat.labelImage).then((ok) => ok && applyAspect(frame, img, beat.crop)));
+    loaders.push(() => loadImage(img, beat.labelImage).then((ok) => {
+      if (!ok) return false;
+      applyAspect(frame, img, beat.crop);
+      // Centre of the lettering: the label first shows enlarged in the middle, then settles to its corner.
+      const b = alphaBox(img);
+      if (b) {
+        frame.style.setProperty('--cx', (b.x + b.w / 2).toFixed(2));
+        frame.style.setProperty('--cy', (b.y + b.h / 2).toFixed(2));
+      }
+      return true;
+    }));
   }
   stage.append(frame);
-  return revealer([...frame.children]);
+  const reveal = revealer([...frame.children]);
+  return { reveal, settle: (settled) => frame.classList.toggle('is-settled', settled) };
 }
 
 function buildMedia(beat, column, loaders) {
@@ -93,12 +105,18 @@ export function buildNarrationView(beat) {
   const loaders = [];
   root.append(stage);
 
-  const labelFn = beat.labelImage ? buildLabel(beat, stage, loaders) : () => {};
+  const label = beat.labelImage ? buildLabel(beat, stage, loaders) : null;
+  const labelFn = label ? label.reveal : () => {};
   const lineFns = beat.lines.map((text, i) => {
     const node = lineNode(text, i);
     if (!node) return () => {};
     lines.append(node);
-    return revealer([node]);
+    const show = revealer([node]);
+    if (i !== 0 || !label) return show;
+    return (shown) => {
+      label.settle(shown);
+      show(shown);
+    };
   });
   column.append(lines);
   const media = beat.image ? buildMedia(beat, column, loaders) : null;

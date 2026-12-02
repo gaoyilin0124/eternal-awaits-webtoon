@@ -9,12 +9,13 @@ const SECTIONS = ['heaven', 'earth', 'flashback'];
 
 /**
  * Section weights for a location: beat k's section blends into beat k+1's across the crossfade.
+ * key 'backdrop' gives the tint weights (a beat may show a different backdrop than its section's music).
  * @returns {Record<'heaven'|'earth'|'flashback', number>}
  */
-export function sectionWeights(beats, loc) {
+export function sectionWeights(beats, loc, key = 'section') {
   const weights = { heaven: 0, earth: 0, flashback: 0 };
-  const a = beats[loc.k].section;
-  const b = beats[Math.min(loc.k + 1, beats.length - 1)].section;
+  const a = beats[loc.k][key];
+  const b = beats[Math.min(loc.k + 1, beats.length - 1)][key];
   const e = smooth(loc.p);
   weights[a] += 1 - e;
   weights[b] += e;

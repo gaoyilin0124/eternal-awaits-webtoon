@@ -35,11 +35,9 @@
       "steps": [
         {
           "overlay": "art/scene1-dia-cheerio.png"
-        },
-        {
-          "sfx": "page"
         }
-      ]
+      ],
+      "enterSfx": "page"
     },
     {
       "type": "scene",
@@ -376,18 +374,15 @@
       "id": "scene20",
       "section": "earth",
       "image": "art/scene20.jpg",
-      "steps": [
-        {
-          "sfx": "purr"
-        }
-      ]
+      "steps": [],
+      "enterSfx": "purr"
     },
     {
       "type": "end",
       "id": "end",
       "section": "earth",
       "lines": [
-        "A huge thank you"
+        "Thank You!"
       ],
       "credits": true,
       "names": [
@@ -395,7 +390,8 @@
         "Siyan Wang",
         "Harry Singh"
       ],
-      "creditsTitle": "References"
+      "creditsTitle": "References",
+      "backdrop": "heaven"
     }
   ],
   "audio": {

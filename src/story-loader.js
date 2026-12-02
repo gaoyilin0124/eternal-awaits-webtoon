@@ -87,6 +87,8 @@ function normalizeBeat(raw, index, sceneNo, hasCredits) {
     id: raw.id,
     label: labelFor(raw, sceneNo),
     section: raw.section,
+    backdrop: raw.backdrop ?? raw.section,
+    enterSfx: raw.enterSfx ?? null,
     image: raw.image ?? null,
     transparent: isPng,
     edge: isPng ? 'hard' : (raw.edge ?? 'feather'),

@@ -156,6 +156,7 @@ export function checkBeat(raw, owner, errors) {
   removed.forEach((k) => c.fail(k, 'was removed in the scope change (no cat jump / beat model); delete it'));
   if (removed.length) return false;
   if (!c.str(raw.id, 'id') || !c.oneOf(raw.type, TYPES, 'type') || !c.oneOf(raw.section, SECTIONS, 'section')) return false;
+  if (!c.oneOf(raw.backdrop, SECTIONS, 'backdrop', true) || !c.str(raw.enterSfx, 'enterSfx', true)) return false;
   return BY_TYPE[raw.type](raw, c);
 }
 

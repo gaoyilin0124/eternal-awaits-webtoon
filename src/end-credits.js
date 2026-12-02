@@ -1,4 +1,4 @@
-// End beat: movie-style credits roll over a dark backdrop.
+// End beat: movie-style credits roll over the site backdrop (end beat sets backdrop "heaven": plain background.jpg).
 //
 //   thanks line(s) → group member names → credits title → reference lines (links clickable)
 //

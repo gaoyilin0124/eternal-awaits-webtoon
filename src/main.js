@@ -71,6 +71,8 @@ function paintBeat(view, visual, active) {
 function createRenderer(model, views, timeline, sys) {
   let lastPos = -1;
   let lastK = -1;
+  /** Beat mostly on screen; enter SFX fire when it advances by one (scrolling forward). */
+  let lastNear = -1;
   const hasLoop = views.some((v) => v.beat.sprite?.drive === 'loop');
   return (pos, timeS) => {
     if (pos === lastPos && !hasLoop) return;
@@ -90,8 +92,15 @@ function createRenderer(model, views, timeline, sys) {
       views[i].roll(i === loc.k ? Math.min(1, loc.local / timeline.segs[i].hold) : 0);
     });
     const weights = sectionWeights(model.beats, loc);
-    sys.backgrounds.render(weights);
+    sys.backgrounds.render(sectionWeights(model.beats, loc, 'backdrop'));
     sys.audio.render(weights);
+    const near = loc.p > 0.5 ? loc.k + 1 : loc.k;
+    if (near !== lastNear) {
+      const sfx = model.beats[near].enterSfx;
+      if (sfx && near === lastNear + 1) sys.audio.play(sfx, near);
+      lastNear = near;
+    }
+    sys.audio.scope(near);
     if (loc.k !== lastK) {
       lastK = loc.k;
       loadWindow(views, loc.k);
@@ -112,7 +121,7 @@ function startReduced(model, views, sys) {
     const i = views.findIndex((v) => v.root === e.target);
     loadWindow(views, i);
     const weights = sectionWeights(model.beats, { k: i, p: 0 });
-    sys.backgrounds.render(weights);
+    sys.backgrounds.render(sectionWeights(model.beats, { k: i, p: 0 }, 'backdrop'));
     sys.audio.render(weights);
   }), { rootMargin: '-45% 0px -45% 0px' });
   views.forEach((v) => io.observe(v.root));
@@ -126,7 +135,7 @@ async function boot() {
   const sys = {
     audio,
     backgrounds: createBackgrounds(BACKDROP),
-    stepper: createStepper(views, (name) => audio.play(name)),
+    stepper: createStepper(views, (name, owner) => audio.play(name, owner)),
     debug: IS_DEBUG ? initDebug(views) : null,
   };
   if (REDUCED_MOTION) {

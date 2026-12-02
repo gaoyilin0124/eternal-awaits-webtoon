@@ -6,7 +6,7 @@ const SFX_BURST_MAX = 2;
 /**
  * Tracks how many steps each view shows and applies changes.
  * @param {object[]} views beat views ({beat, steps: ((shown:boolean)=>void)[]})
- * @param {(name:string)=>void} playSfx
+ * @param {(name:string, owner:number)=>void} playSfx
  */
 export function createStepper(views, playSfx) {
   const shown = views.map(() => 0);
@@ -21,7 +21,7 @@ export function createStepper(views, playSfx) {
     const hi = Math.max(from, n);
     for (let j = lo; j < hi; j += 1) steps[j](n > from);
     if (fireSfx && n > from && n - from <= SFX_BURST_MAX) {
-      beat.steps.slice(from, n).forEach((s) => s.sfx.forEach(playSfx));
+      beat.steps.slice(from, n).forEach((s) => s.sfx.forEach((name) => playSfx(name, i)));
     }
   }
 

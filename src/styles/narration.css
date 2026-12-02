@@ -57,8 +57,21 @@
   color: var(--twilight-slate);
 }
 
-/* Location label: full-canvas lettering, laid over the stage like a scene frame */
-.label-frame { z-index: 1; pointer-events: none; }
+/* Location label: full-canvas lettering, laid over the stage like a scene frame.
+   First shown enlarged in the middle of the screen (--cx/--cy = centre of the lettering, % of
+   the canvas), then settles to its drawn corner when the first narration line appears. */
+.label-frame {
+  --label-zoom: 1.6;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: calc(var(--cx, 50) * 1%) calc(var(--cy, 50) * 1%);
+  transform: translate(calc((50 - var(--cx, 50)) * 1%), calc((50 - var(--cy, 50)) * 1%)) scale(var(--label-zoom));
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.label-frame.is-settled { transform: none; }
+
+.is-reduced .label-frame { transform: none; transition: none; }
 
 /* Text-image panels (+ optional side image), no feather, no filter */
 .narr-media {
@@ -100,5 +113,8 @@
 
 /* Portrait: the full-canvas label is short when scaled to width; keep its lettering clear of the text */
 @media (max-aspect-ratio: 1 / 1) {
-  .label-frame { align-self: start; margin-top: 10vh; }
+  .label-frame { --label-zoom: 2.2; }
+  /* settled: frame top at 10vh (frame is centred in the viewport) */
+  .label-frame.is-settled { transform: translateY(calc(50% - 40vh)); }
+  .is-reduced .label-frame { align-self: start; margin-top: 10vh; transform: none; }
 }

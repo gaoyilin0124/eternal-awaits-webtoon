@@ -11,8 +11,10 @@ import { exists, reportMissing, warnMissing } from './assets.js';
 const STORAGE_KEY = 'eternal-awaits:sound';
 const VOLUME_EPSILON = 0.01;
 const SFX_VOLUME = 0.8;
-/** Background beds play at this fraction of full volume (Nick 2026-12-01: half, then lower again). */
-const BED_VOLUME = 0.25;
+/** Background beds play at this fraction of full volume (Nick 2026-12-01: very quiet, under the SFX). */
+const BED_VOLUME = 0.08;
+/** A clip whose beat is left fades out this fast. */
+const LEAVE_FADE_MS = 400;
 /** Clipped SFX ({src, maxMs}) fade out over this long before their cut point. */
 const CLIP_FADE_MS = 1500;
 
@@ -69,6 +71,14 @@ function playClip(howl, maxMs) {
       howl.once('fade', () => howl.stop(id), id);
     }, fadeAt);
   }, id);
+  return id;
+}
+
+/** Fade a playing sound out quickly, then stop it. */
+function fadeStop(howl, id) {
+  if (!howl.playing(id)) return;
+  howl.fade(howl.volume(id), 0, LEAVE_FADE_MS, id);
+  howl.once('fade', () => howl.stop(id), id);
 }
 
 function buildToggle(onChange) {
@@ -92,6 +102,8 @@ export function createAudio(audio) {
   let beds = null;
   const sfx = new Map();
   const volumes = new Map();
+  /** Clips playing for a beat: { howl, id, owner } — stopped when that beat is left. */
+  let clips = [];
 
   function ensureBeds() {
     if (beds) return;
@@ -108,6 +120,7 @@ export function createAudio(audio) {
       if (enabled && !howl.playing()) howl.play();
       if (!enabled) howl.pause();
     });
+    if (!enabled) clips.forEach((c) => c.howl.stop(c.id));
   }
 
   const paint = buildToggle((repaint) => {
@@ -140,8 +153,14 @@ export function createAudio(audio) {
         howl.volume(v * BED_VOLUME);
       });
     },
-    /** Fire a named SFX (no-op when muted, locked or missing). */
-    play(name) {
+    /** Stop clips that belong to a beat other than the one on screen. */
+    scope(beatIndex) {
+      if (!clips.length) return;
+      clips.filter((c) => c.owner !== beatIndex).forEach((c) => fadeStop(c.howl, c.id));
+      clips = clips.filter((c) => c.owner === beatIndex && c.howl.playing(c.id));
+    },
+    /** Fire a named SFX for beat `owner` (no-op when muted, locked or missing). */
+    play(name, owner = -1) {
       if (!enabled || !unlocked) return;
       const entry = audio.sfx[name];
       if (!entry) return;
@@ -152,7 +171,7 @@ export function createAudio(audio) {
         howl.play();
         return;
       }
-      playClip(howl, entry.maxMs);
+      clips = [...clips.filter((c) => c.howl !== howl), { howl, id: playClip(howl, entry.maxMs), owner }];
     },
   };
 }

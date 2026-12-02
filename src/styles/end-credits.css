@@ -1,6 +1,4 @@
-/* End beat: film-style credits roll. Dark backdrop, centered Mansalva column, soft top/bottom edges. */
-
-.beat--end { background: rgb(12 12 16 / 0.94); }
+/* End beat: film-style credits roll over the site backdrop (background.jpg), centered Mansalva column, soft top/bottom edges. */
 
 .roll {
   position: absolute;
@@ -25,7 +23,7 @@
   font-family: var(--font-narration);
   font-size: clamp(18px, 1.9vw, 28px);
   line-height: 1.4;
-  color: #f3efe6;
+  color: var(--narration-blue);
   will-change: transform;
 }
 
@@ -35,7 +33,7 @@
 .roll-name,
 .roll-title { margin: 0; filter: url(#crayon); }
 
-.roll-thanks { font-size: 2.6em; line-height: 1.15; }
+.roll-thanks { font-size: 4.2em; line-height: 1.1; }
 
 .roll-block--names { gap: 1.1em; }
 .roll-name { font-size: 2em; }
@@ -43,7 +41,7 @@
 .roll-title { font-size: 1.9em; margin-bottom: 0.4em; }
 
 .roll-content .credit-line { margin: 0 0 0.9em; overflow-wrap: anywhere; }
-.roll-content .credit-line a { color: #9db8ff; }
+.roll-content .credit-line a { color: #24408f; }
 
 @media (max-width: 700px) {
   .roll-thanks,
